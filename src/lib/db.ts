@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createClient, type Client } from "@libsql/client";
+import type { Client } from "@libsql/client";
+import { createClient as createWebClient } from "@libsql/client/web";
 import bcrypt from "bcryptjs";
 import type {
   CollectionItem,
@@ -19,35 +20,45 @@ const globalForDb = globalThis as unknown as {
   __personalSiteDbReady?: Promise<void>;
 };
 
-function getClient(): Client {
+function cleanEnvValue(raw: string | undefined): string {
+  if (!raw) return "";
+  return raw.trim().replace(/^["']|["']$/g, "").trim();
+}
+
+async function getClient(): Promise<Client> {
   if (globalForDb.__personalSiteDb) {
     return globalForDb.__personalSiteDb;
   }
 
-  const tursoUrl = process.env.TURSO_DATABASE_URL?.trim();
-  const tursoToken = process.env.TURSO_AUTH_TOKEN?.trim();
+  const tursoUrl = cleanEnvValue(process.env.TURSO_DATABASE_URL);
+  const tursoToken = cleanEnvValue(process.env.TURSO_AUTH_TOKEN);
 
   if (tursoUrl) {
-    globalForDb.__personalSiteDb = createClient({
-      url: tursoUrl,
+    // 云端 Serverless（Netlify / Vercel）统一使用纯 Fetch 的 @libsql/client/web，零原生二进制依赖
+    const normalizedUrl = tursoUrl.replace(/^libsql:\/\//i, "https://");
+    globalForDb.__personalSiteDb = createWebClient({
+      url: normalizedUrl,
       authToken: tursoToken || undefined,
-    });
-  } else {
-    const dataDir = path.resolve(process.cwd(), "data");
-    if (!fs.existsSync(dataDir)) {
-      fs.mkdirSync(dataDir, { recursive: true });
-    }
-    const dbPath = path.join(dataDir, "site.db").replace(/\\/g, "/");
-    globalForDb.__personalSiteDb = createClient({
-      url: `file:${dbPath}`,
-    });
+    }) as unknown as Client;
+    return globalForDb.__personalSiteDb;
   }
+
+  // 本地开发模式按需动态加载本地 SQLite 驱动
+  const { createClient } = await import("@libsql/client");
+  const dataDir = path.resolve(process.cwd(), "data");
+  if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir, { recursive: true });
+  }
+  const dbPath = path.join(dataDir, "site.db").replace(/\\/g, "/");
+  globalForDb.__personalSiteDb = createClient({
+    url: `file:${dbPath}`,
+  });
 
   return globalForDb.__personalSiteDb;
 }
 
 export function isCloudDatabase(): boolean {
-  return Boolean(process.env.TURSO_DATABASE_URL?.trim());
+  return Boolean(cleanEnvValue(process.env.TURSO_DATABASE_URL));
 }
 
 async function initSchemaAndSeed(client: Client): Promise<void> {
@@ -532,7 +543,7 @@ def scaled_dot_product(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor) -> tor
 }
 
 export async function getDb(): Promise<Client> {
-  const client = getClient();
+  const client = await getClient();
   if (!globalForDb.__personalSiteDbReady) {
     globalForDb.__personalSiteDbReady = initSchemaAndSeed(client).catch((err) => {
       globalForDb.__personalSiteDbReady = undefined;
