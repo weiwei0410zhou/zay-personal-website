@@ -41,8 +41,12 @@ export async function POST(request: Request) {
 
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    // 在 Vercel 等只读无持久本地磁盘的云端环境中，小图自动降级为内联 Data URL，确保开箱可用
-    if (process.env.VERCEL === "1") {
+    // 在 Vercel / Netlify 等只读无持久本地磁盘的云端 Serverless 环境中，自动转为内联 Data URL，确保开箱可用
+    const isServerless =
+      process.env.VERCEL === "1" ||
+      process.env.NETLIFY === "true" ||
+      Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
+    if (isServerless) {
       if (file.size > 1.5 * 1024 * 1024) {
         return NextResponse.json(
           { error: "云端无图床模式下单图请控制在 1.5MB 以内，或直接粘贴外链图片 URL" },
