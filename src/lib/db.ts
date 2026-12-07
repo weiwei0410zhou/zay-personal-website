@@ -368,8 +368,15 @@ async function initSchemaAndSeed(client: Client): Promise<void> {
   const existing = await client.execute("SELECT id, owner_name FROM site_settings WHERE id = 1");
   if (existing.rows.length > 0) {
     const ownerName = String(existing.rows[0].owner_name ?? "");
-    // 若云端仍为最初未改动的占位示例名，则自动一次性无缝升级为周伟伟真实简历数据；一旦用户后续修改过姓名，绝不再覆盖！
-    if (ownerName.includes("后台一键修改") || ownerName === "你的名字") {
+    const dummyResearch = await client.execute(
+      "SELECT id FROM research_items WHERE authors LIKE '%Your Name%' LIMIT 1"
+    );
+    // 若仍为初始占位名或库里还残留 Your Name 占位假论文，则自动一次性无缝升级为周伟伟真实简历数据（保留头像与密码）
+    if (
+      ownerName.includes("后台一键修改") ||
+      ownerName === "你的名字" ||
+      dummyResearch.rows.length > 0
+    ) {
       await applyRealResumeProfile(client);
     }
     return;
