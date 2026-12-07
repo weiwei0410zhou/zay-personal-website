@@ -7,6 +7,22 @@ import { useLanguage } from "./LanguageProvider";
 
 const STATUS_FILTERS = ["全部", "Published", "Preprint", "Under Review", "Award", "Project"];
 
+function highlightAuthor(authors: string) {
+  const parts = authors.split(/(Weiwei Zhou|周伟伟)/g);
+  return parts.map((part, idx) =>
+    part === "Weiwei Zhou" || part === "周伟伟" ? (
+      <strong
+        key={idx}
+        className="font-bold text-slate-900 underline decoration-blue-500/60 decoration-2 underline-offset-2 dark:text-white"
+      >
+        {part}
+      </strong>
+    ) : (
+      <span key={idx}>{part}</span>
+    )
+  );
+}
+
 export function ResearchListClient({ items }: { items: ResearchItem[] }) {
   const [filter, setFilter] = useState("全部");
   const [copiedId, setCopiedId] = useState<number | null>(null);
@@ -90,7 +106,7 @@ export function ResearchListClient({ items }: { items: ResearchItem[] }) {
                     {item.title}
                   </h2>
                   <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
-                    {item.authors}
+                    {highlightAuthor(item.authors)}
                   </p>
 
                   {item.highlight && (

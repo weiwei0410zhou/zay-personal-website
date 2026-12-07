@@ -145,7 +145,7 @@ export async function getSiteOverview(): Promise<SiteOverviewData> {
       visits,
     },
     featuredPosts: posts.slice(0, 3),
-    featuredResearch: research.slice(0, 2),
+    featuredResearch: research.slice(0, 3),
     featuredProjects: projects.slice(0, 3),
     recentMoments: moments.slice(0, 3),
     recentPhotos: collections.filter((c) => c.type === "photo").slice(0, 4),

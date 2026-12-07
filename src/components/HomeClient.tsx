@@ -227,6 +227,69 @@ export function HomeClient({ data }: { data: SiteOverviewData }) {
         </div>
       </section>
 
+      {/* 学术核心成就墙（Highlights Bar） */}
+      <section className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+        <Link
+          href="/research"
+          className="glass-card glass-card-hover p-4 sm:p-5"
+        >
+          <div className="text-[11px] font-semibold tracking-wider text-blue-600 uppercase dark:text-blue-400">
+            {t("顶刊与顶会发表", "Publications")}
+          </div>
+          <div className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            5 <span className="text-sm font-semibold text-blue-600 dark:text-blue-400">· 3 {t("篇一作", "1st-Author")}</span>
+          </div>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Information Fusion / BSPC / BIBM / MICCAI / npj
+          </p>
+        </Link>
+
+        <Link
+          href="/research"
+          className="glass-card glass-card-hover p-4 sm:p-5"
+        >
+          <div className="text-[11px] font-semibold tracking-wider text-violet-600 uppercase dark:text-violet-400">
+            {t("最高影响因子", "Top Impact Factor")}
+          </div>
+          <div className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            IF 18.0 <span className="text-sm font-semibold text-violet-600 dark:text-violet-400">/ 17.4</span>
+          </div>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            {t("中科院一区 Top 双顶刊发表", "CAS Q1 Top Journals")}
+          </p>
+        </Link>
+
+        <Link
+          href="/projects"
+          className="glass-card glass-card-hover p-4 sm:p-5"
+        >
+          <div className="text-[11px] font-semibold tracking-wider text-emerald-600 uppercase dark:text-emerald-400">
+            {t("核心算法突破", "Key Benchmarks")}
+          </div>
+          <div className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            FID ↓41.7% <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">· F1 0.91</span>
+          </div>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            PCSC-StainNet / CTG-Fusion / TB-YOLO
+          </p>
+        </Link>
+
+        <Link
+          href="/research"
+          className="glass-card glass-card-hover p-4 sm:p-5"
+        >
+          <div className="text-[11px] font-semibold tracking-wider text-amber-600 uppercase dark:text-amber-400">
+            {t("荣誉与知识产权", "Honors & Patent")}
+          </div>
+          <div className="mt-1.5 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            {t("优硕论文", "Best Thesis")} <span className="text-sm font-semibold text-amber-600 dark:text-amber-400">+ {t("专利", "Patent")}</span>
+          </div>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            {t("2026 大连理工优硕 · 国家发明专利公开", "2026 DUT Outstanding Thesis & Patent")}
+          </p>
+        </Link>
+      </section>
+
       {/* 教育、科研经历与荣誉时间线 */}
       {settings.timeline.length > 0 && (
         <section className="glass-card p-6 sm:p-7">
@@ -239,7 +302,7 @@ export function HomeClient({ data }: { data: SiteOverviewData }) {
             </div>
             <span className="text-xs text-slate-400">{t("学术轨迹", "Timeline")}</span>
           </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {settings.timeline.map((item, idx) => (
               <div
                 key={`${item.period}-${idx}`}
