@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Eye, ImagePlus, Plus, Save, Trash2 } from "lucide-react";
 import type { PostItem } from "@/lib/types";
 import { MarkdownRenderer } from "@/components/MarkdownRenderer";
+
+const DRAFT_KEY = "personal_site_post_draft_v2";
 
 interface Props {
   posts: PostItem[];
@@ -28,6 +30,49 @@ export function AdminPostsTab({ posts, onRefresh, onNotify }: Props) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [showPreview, setShowPreview] = useState(true);
+  const [draftHint, setDraftHint] = useState("");
+
+  // 启动时恢复未发布的新文章草稿
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(DRAFT_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as typeof EMPTY_FORM;
+        if (parsed && parsed.id === 0 && (parsed.title || parsed.content !== EMPTY_FORM.content)) {
+          setForm(parsed);
+          setDraftHint("已恢复上次未发布草稿");
+        }
+      }
+    } catch {}
+  }, []);
+
+  // 自动将新建草稿实时保护到本地浏览器
+  useEffect(() => {
+    if (form.id !== 0) return;
+    const timer = setTimeout(() => {
+      try {
+        window.localStorage.setItem(DRAFT_KEY, JSON.stringify(form));
+        if (form.title.trim()) setDraftHint("草稿已自动保存");
+      } catch {}
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [form]);
+
+  const handlePasteImage = async (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (const item of Array.from(items)) {
+      if (item.type.startsWith("image/")) {
+        e.preventDefault();
+        const file = item.getAsFile();
+        if (file) {
+          onNotify("检测到剪贴板截图，正在上传...");
+          await handleUploadImage(file);
+        }
+        return;
+      }
+    }
+  };
 
   const selectPost = (p: PostItem) => {
     setForm({
@@ -93,6 +138,10 @@ export function AdminPostsTab({ posts, onRefresh, onNotify }: Props) {
         return;
       }
       if (data.item) selectPost(data.item);
+      try {
+        window.localStorage.removeItem(DRAFT_KEY);
+        setDraftHint("");
+      } catch {}
       await onRefresh();
       onNotify(form.id ? "文章已实时更新" : "新文章已实时发布");
     } finally {
@@ -167,9 +216,16 @@ export function AdminPostsTab({ posts, onRefresh, onNotify }: Props) {
       {/* 右侧 Markdown 分栏实时编辑器 */}
       <div className="glass-card space-y-4 p-5 lg:col-span-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-            {form.id ? `编辑文章 #${form.id}` : "撰写新文章"}
-          </h3>
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              {form.id ? `编辑文章 #${form.id}` : "撰写新文章"}
+            </h3>
+            {draftHint && (
+              <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                {draftHint}
+              </span>
+            )}
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <label className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-slate-900/10 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-white dark:border-white/10 dark:bg-white/10 dark:text-slate-200">
               <ImagePlus className="h-3.5 w-3.5" />
@@ -263,7 +319,8 @@ export function AdminPostsTab({ posts, onRefresh, onNotify }: Props) {
             rows={15}
             value={form.content}
             onChange={(e) => setForm({ ...form, content: e.target.value })}
-            placeholder="使用 Markdown 撰写正文..."
+            onPaste={(e) => void handlePasteImage(e)}
+            placeholder="使用 Markdown 撰写正文...（支持直接 Ctrl+V 粘贴剪贴板截图自动上传！）"
             className="w-full rounded-2xl border border-slate-900/10 bg-white/85 p-4 font-mono text-xs leading-relaxed outline-none focus:border-blue-500 dark:border-white/10 dark:bg-slate-900/70"
           />
           {showPreview && (

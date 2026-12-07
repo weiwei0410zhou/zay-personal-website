@@ -1,6 +1,7 @@
 import {
   getDb,
   mapCollection,
+  mapGuestbook,
   mapMoment,
   mapPost,
   mapProject,
@@ -10,6 +11,7 @@ import {
 import type {
   CollectionItem,
   CollectionType,
+  GuestbookItem,
   MomentItem,
   PostItem,
   ProjectItem,
@@ -104,15 +106,32 @@ export async function listCollections(type?: CollectionType): Promise<Collection
   return res.rows.map((r) => mapCollection(r as Record<string, unknown>));
 }
 
+export async function listGuestbook(): Promise<GuestbookItem[]> {
+  const db = await getDb();
+  const res = await db.execute("SELECT * FROM guestbook ORDER BY created_at DESC LIMIT 100");
+  return res.rows.map((r) => mapGuestbook(r as Record<string, unknown>));
+}
+
+export async function getTotalVisits(): Promise<number> {
+  const db = await getDb();
+  const res = await db.execute(
+    "SELECT metric_value FROM site_analytics WHERE metric_key = 'total_visits'"
+  );
+  return Number(res.rows[0]?.metric_value ?? 1);
+}
+
 export async function getSiteOverview(): Promise<SiteOverviewData> {
-  const [settings, posts, research, projects, moments, collections] = await Promise.all([
-    getSiteSettings(),
-    listPosts({ includeDrafts: false }),
-    listResearch(),
-    listProjects(),
-    listMoments(),
-    listCollections(),
-  ]);
+  const [settings, posts, research, projects, moments, collections, guestbook, visits] =
+    await Promise.all([
+      getSiteSettings(),
+      listPosts({ includeDrafts: false }),
+      listResearch(),
+      listProjects(),
+      listMoments(),
+      listCollections(),
+      listGuestbook(),
+      getTotalVisits(),
+    ]);
 
   return {
     settings,
@@ -122,6 +141,8 @@ export async function getSiteOverview(): Promise<SiteOverviewData> {
       projects: projects.length,
       moments: moments.length,
       collections: collections.length,
+      guestbook: guestbook.length,
+      visits,
     },
     featuredPosts: posts.slice(0, 3),
     featuredResearch: research.slice(0, 2),

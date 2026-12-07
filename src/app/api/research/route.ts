@@ -24,8 +24,8 @@ export async function POST(request: Request) {
     const db = await getDb();
     const now = new Date().toISOString();
     const res = await db.execute({
-      sql: `INSERT INTO research_items (title, authors, venue, year, status, abstract, highlight, tags_json, pdf_url, code_url, project_url, bibtex, pinned, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      sql: `INSERT INTO research_items (title, authors, venue, year, status, abstract, highlight, tags_json, teaser_url, pdf_url, code_url, project_url, bibtex, pinned, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       args: [
         title,
         String(body.authors ?? "").trim(),
@@ -35,6 +35,7 @@ export async function POST(request: Request) {
         String(body.abstract ?? "").trim(),
         String(body.highlight ?? "").trim(),
         JSON.stringify(Array.isArray(body.tags) ? body.tags.filter(Boolean) : []),
+        String(body.teaserUrl ?? "").trim(),
         String(body.pdfUrl ?? "").trim(),
         String(body.codeUrl ?? "").trim(),
         String(body.projectUrl ?? "").trim(),
@@ -84,7 +85,7 @@ export async function PUT(request: Request) {
     await db.execute({
       sql: `UPDATE research_items SET
         title = ?, authors = ?, venue = ?, year = ?, status = ?, abstract = ?, highlight = ?,
-        tags_json = ?, pdf_url = ?, code_url = ?, project_url = ?, bibtex = ?, pinned = ?, updated_at = ?
+        tags_json = ?, teaser_url = ?, pdf_url = ?, code_url = ?, project_url = ?, bibtex = ?, pinned = ?, updated_at = ?
       WHERE id = ?`,
       args: [
         body.title !== undefined ? String(body.title).trim() : cur.title,
@@ -95,6 +96,7 @@ export async function PUT(request: Request) {
         body.abstract !== undefined ? String(body.abstract).trim() : cur.abstract,
         body.highlight !== undefined ? String(body.highlight).trim() : cur.highlight,
         JSON.stringify(Array.isArray(body.tags) ? body.tags.filter(Boolean) : cur.tags),
+        body.teaserUrl !== undefined ? String(body.teaserUrl).trim() : cur.teaserUrl,
         body.pdfUrl !== undefined ? String(body.pdfUrl).trim() : cur.pdfUrl,
         body.codeUrl !== undefined ? String(body.codeUrl).trim() : cur.codeUrl,
         body.projectUrl !== undefined ? String(body.projectUrl).trim() : cur.projectUrl,

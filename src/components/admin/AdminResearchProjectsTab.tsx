@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Save, Trash2 } from "lucide-react";
+import { ImagePlus, Plus, Save, Trash2 } from "lucide-react";
 import type { ProjectItem, ResearchItem } from "@/lib/types";
 
 interface Props {
@@ -22,6 +22,7 @@ const EMPTY_RESEARCH = {
   highlight: "",
   abstract: "",
   tagsText: "",
+  teaserUrl: "",
   pdfUrl: "",
   codeUrl: "",
   projectUrl: "",
@@ -115,6 +116,7 @@ export function AdminResearchProjectsTab({
                     highlight: item.highlight,
                     abstract: item.abstract,
                     tagsText: item.tags.join(", "),
+                    teaserUrl: item.teaserUrl,
                     pdfUrl: item.pdfUrl,
                     codeUrl: item.codeUrl,
                     projectUrl: item.projectUrl,
@@ -169,6 +171,38 @@ export function AdminResearchProjectsTab({
             placeholder="论文 / 学术作品标题 *"
             className="w-full rounded-xl border border-slate-900/10 bg-white/80 px-3.5 py-2 text-sm dark:border-white/10 dark:bg-slate-900/60"
           />
+          <div className="flex items-center gap-2">
+            <input
+              value={rForm.teaserUrl}
+              onChange={(e) => setRForm({ ...rForm, teaserUrl: e.target.value })}
+              placeholder="论文配图 Teaser URL（可右侧一键上传框架图/效果图）"
+              className="flex-1 rounded-xl border border-slate-900/10 bg-white/80 px-3 py-2 text-xs dark:border-white/10 dark:bg-slate-900/60"
+            />
+            <label className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-slate-900 px-3 py-2 text-xs font-medium text-white dark:bg-white dark:text-slate-900">
+              <ImagePlus className="h-3.5 w-3.5" /> 上传配图
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    const fd = new FormData();
+                    fd.append("file", file);
+                    const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+                    const data = (await res.json()) as { url?: string; error?: string };
+                    if (res.ok && data.url) {
+                      setRForm((prev) => ({ ...prev, teaserUrl: data.url! }));
+                      onNotify("论文配图已上传");
+                    } else {
+                      onNotify(data.error || "上传失败");
+                    }
+                  }
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <input
               value={rForm.venue}
@@ -216,6 +250,38 @@ export function AdminResearchProjectsTab({
             placeholder="摘要 Abstract"
             className="w-full rounded-xl border border-slate-900/10 bg-white/80 px-3.5 py-2 text-sm dark:border-white/10 dark:bg-slate-900/60"
           />
+          <div className="flex items-center gap-2">
+            <input
+              value={rForm.teaserUrl}
+              onChange={(e) => setRForm({ ...rForm, teaserUrl: e.target.value })}
+              placeholder="论文配图 Teaser URL（可右侧一键上传框架图/效果图）"
+              className="flex-1 rounded-xl border border-slate-900/10 bg-white/80 px-3 py-2 text-xs dark:border-white/10 dark:bg-slate-900/60"
+            />
+            <label className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-slate-900 px-3 py-2 text-xs font-medium text-white dark:bg-white dark:text-slate-900">
+              <ImagePlus className="h-3.5 w-3.5" /> 上传配图
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    const fd = new FormData();
+                    fd.append("file", file);
+                    const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+                    const data = (await res.json()) as { url?: string; error?: string };
+                    if (res.ok && data.url) {
+                      setRForm((prev) => ({ ...prev, teaserUrl: data.url! }));
+                      onNotify("论文配图已上传");
+                    } else {
+                      onNotify(data.error || "上传失败");
+                    }
+                  }
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <input
               value={rForm.pdfUrl}

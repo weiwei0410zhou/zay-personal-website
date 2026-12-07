@@ -6,25 +6,49 @@
 
 :root {
   --bg-base: #f4f6fb;
-  --text-primary: #111827;
-  --text-secondary: #4b5563;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
   --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-bg-strong: rgba(255, 255, 255, 0.86);
-  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.88);
   --glass-ring: rgba(15, 23, 42, 0.06);
-  --glass-shadow: 0 10px 35px -10px rgba(15, 23, 42, 0.08), 0 2px 8px -2px rgba(15, 23, 42, 0.04);
+  --glass-shadow: 0 12px 36px -12px rgba(15, 23, 42, 0.09), 0 2px 10px -2px rgba(15, 23, 42, 0.04);
   --accent: #0071e3;
+  --orb-1: rgba(59, 130, 246, 0.24);
+  --orb-2: rgba(251, 146, 60, 0.18);
+  --orb-3: rgba(139, 92, 246, 0.14);
+}
+
+html[data-accent="violet"] {
+  --accent: #7c3aed;
+  --orb-1: rgba(139, 92, 246, 0.26);
+  --orb-2: rgba(236, 72, 153, 0.18);
+  --orb-3: rgba(59, 130, 246, 0.14);
+}
+
+html[data-accent="emerald"] {
+  --accent: #059669;
+  --orb-1: rgba(16, 185, 129, 0.24);
+  --orb-2: rgba(56, 189, 248, 0.18);
+  --orb-3: rgba(99, 102, 241, 0.12);
+}
+
+html[data-accent="amber"] {
+  --accent: #d97706;
+  --orb-1: rgba(245, 158, 11, 0.22);
+  --orb-2: rgba(244, 63, 94, 0.16);
+  --orb-3: rgba(59, 130, 246, 0.12);
 }
 
 .dark {
-  --bg-base: #090c14;
+  --bg-base: #080b13;
   --text-primary: #f3f6fc;
   --text-secondary: #9ca3af;
-  --glass-bg: rgba(22, 27, 40, 0.68);
-  --glass-bg-strong: rgba(24, 30, 44, 0.86);
-  --glass-border: rgba(255, 255, 255, 0.11);
-  --glass-ring: rgba(255, 255, 255, 0.06);
-  --glass-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.55), 0 2px 10px -2px rgba(0, 0, 0, 0.35);
+  --glass-bg: rgba(20, 25, 38, 0.68);
+  --glass-bg-strong: rgba(22, 28, 42, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-ring: rgba(255, 255, 255, 0.05);
+  --glass-shadow: 0 18px 44px -12px rgba(0, 0, 0, 0.58), 0 2px 12px -2px rgba(0, 0, 0, 0.38);
   --accent: #3898ff;
 }
 
@@ -44,10 +68,34 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition: background-color 0.28s ease, color 0.28s ease;
 }
 
-/* 苹果柔和氛围背景光斑 */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -16px, 0) scale(1.04);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 苹果液态玻璃柔和流体光晕背景 */
 .ambient-bg {
   position: fixed;
   inset: 0;
@@ -59,66 +107,69 @@ body {
 .ambient-bg::before {
   content: "";
   position: absolute;
-  top: -120px;
-  left: -80px;
-  width: 520px;
-  height: 520px;
+  top: -140px;
+  left: -90px;
+  width: 560px;
+  height: 560px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.22) 0%, rgba(168, 85, 247, 0.08) 45%, transparent 72%);
-  filter: blur(48px);
+  background: radial-gradient(circle, var(--orb-1) 0%, var(--orb-3) 48%, transparent 72%);
+  filter: blur(52px);
+  animation: floatSlow 18s ease-in-out infinite;
 }
 
 .ambient-bg::after {
   content: "";
   position: absolute;
-  bottom: -140px;
+  bottom: -160px;
   right: -100px;
-  width: 560px;
-  height: 560px;
+  width: 600px;
+  height: 600px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(251, 146, 60, 0.18) 0%, rgba(236, 72, 153, 0.08) 48%, transparent 74%);
-  filter: blur(56px);
+  background: radial-gradient(circle, var(--orb-2) 0%, var(--orb-3) 50%, transparent 75%);
+  filter: blur(60px);
+  animation: floatSlow 22s ease-in-out infinite reverse;
 }
 
-.dark .ambient-bg::before {
-  background: radial-gradient(circle, rgba(56, 152, 255, 0.18) 0%, rgba(139, 92, 246, 0.1) 45%, transparent 72%);
-}
-
-.dark .ambient-bg::after {
-  background: radial-gradient(circle, rgba(16, 185, 129, 0.12) 0%, rgba(59, 130, 246, 0.08) 50%, transparent 74%);
-}
-
-/* 核心磨砂玻璃卡片 */
+/* 升级液态玻璃卡片（含顶部折射微高光） */
 .glass-card {
+  position: relative;
   background: var(--glass-bg);
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(24px) saturate(175%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow), inset 0 0 0 1px var(--glass-ring);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px var(--glass-ring);
   border-radius: 1.5rem;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.dark .glass-card {
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px var(--glass-ring);
 }
 
 .glass-card-hover:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 18px 42px -14px rgba(15, 23, 42, 0.14), inset 0 0 0 1px var(--glass-ring);
+  transform: translateY(-3px);
+  box-shadow: 0 22px 48px -16px rgba(15, 23, 42, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 1px var(--glass-ring);
 }
 
 .dark .glass-card-hover:hover {
-  box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 52px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
 .glass-pill {
   background: var(--glass-bg-strong);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(185%);
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
   border: 1px solid var(--glass-border);
-  box-shadow: 0 8px 30px -10px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.dark .glass-pill {
+  box-shadow: 0 10px 32px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 /* 精致 Markdown 正文样式 */
 .prose-glass {
-  line-height: 1.85;
+  line-height: 1.88;
   font-size: 1.02rem;
   color: var(--text-primary);
 }
@@ -129,9 +180,10 @@ body {
 .prose-glass h4 {
   font-weight: 700;
   letter-spacing: -0.02em;
-  margin-top: 1.8em;
+  margin-top: 1.85em;
   margin-bottom: 0.7em;
   line-height: 1.35;
+  scroll-margin-top: 96px;
 }
 
 .prose-glass h2 {
@@ -145,7 +197,7 @@ body {
 }
 
 .prose-glass p {
-  margin-bottom: 1.1em;
+  margin-bottom: 1.12em;
 }
 
 .prose-glass ul,
@@ -162,15 +214,15 @@ body {
 }
 
 .prose-glass li {
-  margin-bottom: 0.4em;
+  margin-bottom: 0.42em;
 }
 
 .prose-glass blockquote {
-  margin: 1.2em 0;
-  padding: 0.85rem 1.15rem;
-  border-left: 3.5px solid #0071e3;
+  margin: 1.25em 0;
+  padding: 0.9rem 1.2rem;
+  border-left: 3.5px solid var(--accent);
   background: rgba(0, 113, 227, 0.06);
-  border-radius: 0 0.85rem 0.85rem 0;
+  border-radius: 0 0.9rem 0.9rem 0;
   color: var(--text-secondary);
 }
 
@@ -179,9 +231,9 @@ body {
 }
 
 .prose-glass pre {
-  margin: 1.25em 0;
-  padding: 1rem 1.2rem;
-  border-radius: 1rem;
+  margin: 1.3em 0;
+  padding: 1.05rem 1.25rem;
+  border-radius: 1.1rem;
   overflow-x: auto;
   background: #0f172a !important;
   font-size: 0.9rem;
@@ -199,9 +251,9 @@ body {
 .prose-glass table {
   width: 100%;
   border-collapse: collapse;
-  margin: 1.25em 0;
+  margin: 1.3em 0;
   overflow: hidden;
-  border-radius: 0.9rem;
+  border-radius: 0.95rem;
   border: 1px solid rgba(148, 163, 184, 0.25);
 }
 
@@ -218,9 +270,9 @@ body {
 }
 
 .prose-glass img {
-  border-radius: 1rem;
+  border-radius: 1.1rem;
   max-width: 100%;
-  margin: 1.2em auto;
+  margin: 1.25em auto;
 }
 
 .prose-glass a {

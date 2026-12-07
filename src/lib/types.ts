@@ -1,4 +1,4 @@
-// 全站核心 TypeScript 数据模型定义
+// 全站核心 TypeScript 数据模型定义（V2.0 学术与生活融合版）
 
 export interface SocialLink {
   label: string;
@@ -6,20 +6,39 @@ export interface SocialLink {
   icon: "github" | "scholar" | "mail" | "globe" | "twitter" | "orcid" | "bilibili" | "zhihu";
 }
 
+export interface TimelineEntry {
+  period: string;
+  title: string;
+  titleEn?: string;
+  organization: string;
+  organizationEn?: string;
+  description: string;
+  descriptionEn?: string;
+  type: "education" | "experience" | "award";
+}
+
+export type AccentTheme = "ocean" | "violet" | "emerald" | "amber";
+
 export interface SiteSettings {
   siteTitle: string;
   ownerName: string;
+  ownerNameEn: string;
   ownerRole: string;
+  ownerRoleEn: string;
   tagline: string;
   statusText: string;
   statusEmoji: string;
   bio: string;
+  bioEn: string;
   location: string;
   avatarUrl: string;
+  cvUrl: string;
   email: string;
+  accentTheme: AccentTheme;
   researchInterests: string[];
   skills: string[];
   socialLinks: SocialLink[];
+  timeline: TimelineEntry[];
   footerNote: string;
   updatedAt: string;
 }
@@ -35,6 +54,8 @@ export interface PostItem {
   coverUrl: string;
   pinned: boolean;
   published: boolean;
+  views: number;
+  likes: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -49,6 +70,7 @@ export interface ResearchItem {
   abstract: string;
   highlight: string;
   tags: string[];
+  teaserUrl: string;
   pdfUrl: string;
   codeUrl: string;
   projectUrl: string;
@@ -104,6 +126,15 @@ export interface CollectionItem {
   updatedAt: string;
 }
 
+export interface GuestbookItem {
+  id: number;
+  nickname: string;
+  website: string;
+  content: string;
+  reply: string;
+  createdAt: string;
+}
+
 export interface SiteOverviewData {
   settings: SiteSettings;
   stats: {
@@ -112,6 +143,8 @@ export interface SiteOverviewData {
     projects: number;
     moments: number;
     collections: number;
+    guestbook: number;
+    visits: number;
   };
   featuredPosts: PostItem[];
   featuredResearch: ResearchItem[];

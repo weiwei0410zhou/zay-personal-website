@@ -6,15 +6,18 @@ import {
   ArrowLeft,
   BookOpen,
   Compass,
+  Eye,
   FlaskConical,
   FolderKanban,
   Lock,
   LogOut,
+  MessageSquareHeart,
   Settings,
   Sparkles,
 } from "lucide-react";
 import type {
   CollectionItem,
+  GuestbookItem,
   MomentItem,
   PostItem,
   ProjectItem,
@@ -25,8 +28,16 @@ import { AdminPostsTab } from "./AdminPostsTab";
 import { AdminResearchProjectsTab } from "./AdminResearchProjectsTab";
 import { AdminMomentsCollectionsTab } from "./AdminMomentsCollectionsTab";
 import { AdminSettingsBackupTab } from "./AdminSettingsBackupTab";
+import { AdminGuestbookTab } from "./AdminGuestbookTab";
 
-type TabKey = "moments" | "posts" | "research" | "projects" | "collections" | "settings";
+type TabKey =
+  | "moments"
+  | "posts"
+  | "research"
+  | "projects"
+  | "collections"
+  | "guestbook"
+  | "settings";
 
 const ADMIN_TABS: Array<{ key: TabKey; label: string; icon: typeof Sparkles }> = [
   { key: "moments", label: "发动态", icon: Sparkles },
@@ -34,6 +45,7 @@ const ADMIN_TABS: Array<{ key: TabKey; label: string; icon: typeof Sparkles }> =
   { key: "research", label: "科研作品", icon: FlaskConical },
   { key: "projects", label: "项目集", icon: FolderKanban },
   { key: "collections", label: "照片/收藏", icon: Compass },
+  { key: "guestbook", label: "留言管理", icon: MessageSquareHeart },
   { key: "settings", label: "资料与备份", icon: Settings },
 ];
 
@@ -52,6 +64,8 @@ export function AdminDashboard() {
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [moments, setMoments] = useState<MomentItem[]>([]);
   const [collections, setCollections] = useState<CollectionItem[]>([]);
+  const [guestbook, setGuestbook] = useState<GuestbookItem[]>([]);
+  const [visits, setVisits] = useState(0);
 
   const notify = useCallback((msg: string) => {
     setToast(msg);
@@ -59,23 +73,24 @@ export function AdminDashboard() {
   }, []);
 
   const loadAll = useCallback(async () => {
-    const [sRes, pRes, rRes, prRes, mRes, cRes] = await Promise.all([
+    const [sRes, pRes, rRes, prRes, mRes, cRes, gRes, aRes] = await Promise.all([
       fetch("/api/admin/settings"),
       fetch("/api/posts?all=1"),
       fetch("/api/research"),
       fetch("/api/projects"),
       fetch("/api/moments"),
       fetch("/api/collections"),
+      fetch("/api/guestbook"),
+      fetch("/api/analytics"),
     ]);
-    if (sRes.ok) {
-      const sData = (await sRes.json()) as { settings: SiteSettings };
-      setSettings(sData.settings);
-    }
+    if (sRes.ok) setSettings(((await sRes.json()) as { settings: SiteSettings }).settings);
     if (pRes.ok) setPosts(((await pRes.json()) as { items: PostItem[] }).items);
     if (rRes.ok) setResearch(((await rRes.json()) as { items: ResearchItem[] }).items);
     if (prRes.ok) setProjects(((await prRes.json()) as { items: ProjectItem[] }).items);
     if (mRes.ok) setMoments(((await mRes.json()) as { items: MomentItem[] }).items);
     if (cRes.ok) setCollections(((await cRes.json()) as { items: CollectionItem[] }).items);
+    if (gRes.ok) setGuestbook(((await gRes.json()) as { items: GuestbookItem[] }).items);
+    if (aRes.ok) setVisits(((await aRes.json()) as { visits: number }).visits);
   }, []);
 
   useEffect(() => {
@@ -110,7 +125,7 @@ export function AdminDashboard() {
     setAuthed(true);
     setPassword("");
     await loadAll();
-    notify("欢迎回来！所有更改均会实时生效");
+    notify("欢迎回来！所有更改均会秒级实时生效");
   };
 
   const handleLogout = async () => {
@@ -143,10 +158,7 @@ export function AdminDashboard() {
           <div>
             <h1 className="text-xl font-bold text-slate-900 dark:text-white">登录个人管理后台</h1>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              支持手机与电脑端随时实时发布动态、文章、科研作品与照片。本地首次默认密码：
-              <code className="mx-1 rounded bg-slate-900/8 px-1.5 py-0.5 dark:bg-white/10">
-                admin123456
-              </code>
+              支持手机与电脑端随时实时更新动态、文章、科研作品、学术时间线与照片墙。
             </p>
           </div>
           <input
@@ -177,32 +189,69 @@ export function AdminDashboard() {
         </div>
       )}
 
-      {/* 后台顶部控制栏 */}
-      <header className="glass-card flex flex-wrap items-center justify-between gap-3 p-4 sm:px-6">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-900/10 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-white dark:border-white/10 dark:bg-white/10 dark:text-slate-200"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> 查看前台
-          </Link>
-          <div>
-            <h1 className="text-base font-bold text-slate-900 dark:text-white">
-              实时内容管理后台
-            </h1>
-            <p className="text-[11px] text-slate-500">
-              每次保存均秒级同步至前台 · 手机与电脑自适应
-            </p>
+      {/* 后台顶部控制栏 + 数据看板 */}
+      <header className="glass-card space-y-4 p-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-900/10 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-white dark:border-white/10 dark:bg-white/10 dark:text-slate-200"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> 查看前台
+            </Link>
+            <div>
+              <h1 className="text-base font-bold text-slate-900 dark:text-white">
+                实时内容管理后台 V2.0
+              </h1>
+              <p className="text-[11px] text-slate-500">
+                支持 Ctrl+V 粘贴截图上传 · 草稿防丢 · 秒级云端同步
+              </p>
+            </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/5 px-3.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-red-500/10 hover:text-red-600 dark:bg-white/10 dark:text-slate-300"
+          >
+            <LogOut className="h-3.5 w-3.5" /> 退出登录
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => void handleLogout()}
-          className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/5 px-3.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-red-500/10 hover:text-red-600 dark:bg-white/10 dark:text-slate-300"
-        >
-          <LogOut className="h-3.5 w-3.5" /> 退出登录
-        </button>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+          <div className="rounded-2xl bg-blue-500/8 px-3.5 py-2.5">
+            <div className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+              <Eye className="h-3 w-3" /> 累计访问
+            </div>
+            <div className="mt-0.5 text-lg font-bold text-blue-600 dark:text-blue-400">
+              {visits}
+            </div>
+          </div>
+          <div className="rounded-2xl bg-violet-500/8 px-3.5 py-2.5">
+            <div className="text-[11px] text-slate-500">文章笔记</div>
+            <div className="mt-0.5 text-lg font-bold text-violet-600 dark:text-violet-400">
+              {posts.length}
+            </div>
+          </div>
+          <div className="rounded-2xl bg-emerald-500/8 px-3.5 py-2.5">
+            <div className="text-[11px] text-slate-500">科研成果</div>
+            <div className="mt-0.5 text-lg font-bold text-emerald-600 dark:text-emerald-400">
+              {research.length}
+            </div>
+          </div>
+          <div className="rounded-2xl bg-amber-500/10 px-3.5 py-2.5">
+            <div className="text-[11px] text-slate-500">实时动态</div>
+            <div className="mt-0.5 text-lg font-bold text-amber-600 dark:text-amber-400">
+              {moments.length}
+            </div>
+          </div>
+          <div className="rounded-2xl bg-pink-500/8 px-3.5 py-2.5">
+            <div className="text-[11px] text-slate-500">访客留言</div>
+            <div className="mt-0.5 text-lg font-bold text-pink-600 dark:text-pink-400">
+              {guestbook.length}
+            </div>
+          </div>
+        </div>
       </header>
 
       {/* 模块切换胶囊栏 */}
@@ -228,7 +277,6 @@ export function AdminDashboard() {
         })}
       </div>
 
-      {/* 各业务模块面板 */}
       {activeTab === "posts" && (
         <AdminPostsTab posts={posts} onRefresh={loadAll} onNotify={notify} />
       )}
@@ -267,6 +315,9 @@ export function AdminDashboard() {
           onRefresh={loadAll}
           onNotify={notify}
         />
+      )}
+      {activeTab === "guestbook" && (
+        <AdminGuestbookTab guestbook={guestbook} onRefresh={loadAll} onNotify={notify} />
       )}
       {activeTab === "settings" && settings && (
         <AdminSettingsBackupTab

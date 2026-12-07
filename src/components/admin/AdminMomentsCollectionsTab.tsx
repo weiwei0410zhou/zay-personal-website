@@ -95,7 +95,26 @@ export function AdminMomentsCollectionsTab({
             rows={4}
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            placeholder="此刻在想什么？刚跑通了一个实验，还是拍到了好看的夕阳？"
+            onPaste={async (e) => {
+              const items = e.clipboardData?.items;
+              if (!items) return;
+              for (const item of Array.from(items)) {
+                if (item.type.startsWith("image/")) {
+                  e.preventDefault();
+                  const file = item.getAsFile();
+                  if (file) {
+                    onNotify("正在上传剪贴板截图...");
+                    const url = await uploadImage(file);
+                    if (url) {
+                      setImages((prev) => [...prev, url]);
+                      onNotify("截图已上传并添加到配图");
+                    }
+                  }
+                  return;
+                }
+              }
+            }}
+            placeholder="此刻在想什么？（支持直接 Ctrl+V 粘贴截图作为动态配图）"
             className="w-full rounded-2xl border border-slate-900/10 bg-white/85 p-3.5 text-sm outline-none focus:border-blue-500 dark:border-white/10 dark:bg-slate-900/60"
           />
           {images.length > 0 && (
