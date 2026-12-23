@@ -20,6 +20,13 @@ export async function POST(request: Request) {
     if (!title) return NextResponse.json({ error: "项目名称不能为空" }, { status: 400 });
 
     const db = await getDb();
+    const dup = await db.execute({
+      sql: "SELECT id FROM projects WHERE title = ? LIMIT 1",
+      args: [title],
+    });
+    if (dup.rows.length > 0) {
+      return NextResponse.json({ error: "已存在相同名称的项目，请直接编辑原条目" }, { status: 409 });
+    }
     const now = new Date().toISOString();
     const res = await db.execute({
       sql: `INSERT INTO projects (title, tagline, description, tech_stack_json, category, cover_url, demo_url, repo_url, status, pinned, created_at, updated_at)

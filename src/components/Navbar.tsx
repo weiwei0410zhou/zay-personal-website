@@ -44,56 +44,56 @@ export function Navbar({ siteTitle }: { siteTitle: string }) {
 
   return (
     <>
-      {/* 桌面端顶部悬浮液态玻璃胶囊导航 */}
-      <header className="sticky top-0 z-40 px-4 pt-4 pb-2">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2.5">
-          <Link
-            href="/"
-            className="glass-pill flex items-center gap-2.5 rounded-full px-3.5 py-2 text-sm font-semibold tracking-tight text-slate-900 dark:text-white"
-          >
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-xs font-bold text-white shadow-sm">
-              W
-            </span>
-            <span className="max-w-[140px] truncate sm:max-w-[200px]">{siteTitle}</span>
-          </Link>
+      {/* 1:1 参考图通栏深邃石墨黑顶栏 */}
+      <header className="sticky top-0 z-40 border-b border-[#2a2f37] bg-[#181b20] text-[#e6edf3]">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          {/* 左侧：暖赤陶橙 ZW 方形徽标 + 站点标题 + 文字导航链接 */}
+          <div className="flex min-w-0 items-center gap-6">
+            <Link
+              href="/"
+              className="flex shrink-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-white transition hover:opacity-90"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#b45309] text-xs font-extrabold tracking-tight text-white shadow-sm">
+                ZW
+              </span>
+              <span className="max-w-[170px] truncate sm:max-w-[230px]">{siteTitle}</span>
+            </Link>
 
-          <nav
-            aria-label="主导航"
-            className="glass-pill hidden items-center gap-0.5 rounded-full p-1.5 lg:flex"
-          >
-            {NAV_ITEMS.map((item) => {
-              const active =
-                item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all ${
-                    active
-                      ? "bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-900"
-                      : "text-slate-600 hover:bg-slate-900/5 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{t(item.zh, item.en)}</span>
-                </Link>
-              );
-            })}
-          </nav>
+            <nav aria-label="主导航" className="hidden items-center gap-1 lg:flex">
+              {NAV_ITEMS.map((item) => {
+                const active =
+                  item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`relative px-3 py-1.5 text-[13.5px] font-medium whitespace-nowrap transition-colors ${
+                      active ? "text-white" : "text-[#9ca3af] hover:text-white"
+                    }`}
+                  >
+                    <span>{t(item.zh, item.en)}</span>
+                    {active && (
+                      <span className="absolute right-2.5 bottom-0 left-2.5 h-[2px] rounded-full bg-[#d97706]" />
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
 
-          <div className="glass-pill flex shrink-0 items-center gap-1 rounded-full p-1.5">
+          {/* 右侧：深色搜索框按钮 + 双语/明暗切换 + 低调后台入口 */}
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={openSearch}
               aria-label="全站搜索"
-              title="全站搜索 (Ctrl+K)"
-              className="flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium text-slate-600 transition hover:bg-slate-900/5 dark:text-slate-200 dark:hover:bg-white/10"
+              className="flex h-8 items-center justify-between gap-3 rounded-md border border-[#30363d] bg-[#22272e] px-3 text-xs text-[#8b949e] transition hover:border-[#6e7681] hover:text-[#e6edf3] sm:w-40"
             >
-              <Search className="h-3.5 w-3.5" />
-              <span className="hidden rounded border border-slate-900/10 px-1 py-0.5 text-[10px] text-slate-400 sm:inline dark:border-white/15">
-                ⌘K
+              <span className="inline-flex items-center gap-1.5 truncate">
+                <Search className="h-3.5 w-3.5 shrink-0" />
+                <span className="hidden sm:inline">{t("搜索…", "Search…")}</span>
               </span>
+              <kbd className="hidden font-mono text-[10px] text-[#768390] sm:inline">⌘K</kbd>
             </button>
 
             <button
@@ -101,7 +101,7 @@ export function Navbar({ siteTitle }: { siteTitle: string }) {
               onClick={toggleLang}
               aria-label="切换中英文"
               title="切换中英文 (ZH / EN)"
-              className="flex h-8 items-center gap-1 rounded-full px-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-900/5 dark:text-slate-200 dark:hover:bg-white/10"
+              className="flex h-8 items-center gap-1 rounded-md border border-[#30363d] bg-[#22272e] px-2 text-xs font-medium text-[#adbac7] transition hover:border-[#6e7681] hover:text-white"
             >
               <Languages className="h-3.5 w-3.5" />
               <span>{lang === "zh" ? "EN" : "中"}</span>
@@ -111,28 +111,29 @@ export function Navbar({ siteTitle }: { siteTitle: string }) {
               type="button"
               onClick={toggleTheme}
               aria-label="切换浅色或深色模式"
-              className="flex h-8 w-8 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-900/5 dark:text-slate-200 dark:hover:bg-white/10"
+              className="flex h-8 w-8 items-center justify-center rounded-md border border-[#30363d] bg-[#22272e] text-[#adbac7] transition hover:border-[#6e7681] hover:text-white"
             >
-              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
             </button>
 
             <Link
               href="/admin"
-              className="flex shrink-0 items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-white shadow-sm transition hover:bg-blue-700"
+              title={t("进入管理后台", "Admin Dashboard")}
+              className="flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-[#b45309]/70 bg-[#b45309]/20 px-2.5 text-xs font-medium whitespace-nowrap text-[#fbbf24] transition hover:bg-[#b45309] hover:text-white"
             >
               <Settings className="h-3.5 w-3.5" />
-              <span>{t("后台", "Admin")}</span>
+              <span className="hidden sm:inline">{t("后台", "Admin")}</span>
             </Link>
           </div>
         </div>
       </header>
 
-      {/* 移动端与平板底部固定磨砂胶囊导航 */}
+      {/* 移动端与平板底部固定干净导航栏 */}
       <nav
         aria-label="移动端底部导航"
-        className="fixed inset-x-2.5 bottom-3 z-40 lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#d8dee4] bg-white/95 backdrop-blur-md dark:border-[#30363d] dark:bg-[#161b22]/95 lg:hidden"
       >
-        <div className="glass-pill grid grid-cols-7 gap-0.5 rounded-2xl p-1">
+        <div className="grid grid-cols-7 gap-0.5 px-1 py-1.5">
           {NAV_ITEMS.map((item) => {
             const active =
               item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
@@ -141,10 +142,10 @@ export function Navbar({ siteTitle }: { siteTitle: string }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-medium transition ${
+                className={`flex flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-[10px] font-medium transition ${
                   active
-                    ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900"
-                    : "text-slate-600 dark:text-slate-300"
+                    ? "text-[#b45309] dark:text-[#f59e0b]"
+                    : "text-slate-500 dark:text-slate-400"
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />

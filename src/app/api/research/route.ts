@@ -22,6 +22,13 @@ export async function POST(request: Request) {
     }
 
     const db = await getDb();
+    const dup = await db.execute({
+      sql: "SELECT id FROM research_items WHERE title = ? LIMIT 1",
+      args: [title],
+    });
+    if (dup.rows.length > 0) {
+      return NextResponse.json({ error: "已存在相同标题的科研成果，请直接编辑原条目" }, { status: 409 });
+    }
     const now = new Date().toISOString();
     const res = await db.execute({
       sql: `INSERT INTO research_items (title, authors, venue, year, status, abstract, highlight, tags_json, teaser_url, pdf_url, code_url, project_url, bibtex, pinned, created_at, updated_at)

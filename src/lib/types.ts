@@ -140,6 +140,9 @@ export interface SiteOverviewData {
   stats: {
     posts: number;
     research: number;
+    papers: number;
+    patents: number;
+    firstAuthorPapers: number;
     projects: number;
     moments: number;
     collections: number;

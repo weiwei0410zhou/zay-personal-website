@@ -133,11 +133,22 @@ export async function getSiteOverview(): Promise<SiteOverviewData> {
       getTotalVisits(),
     ]);
 
+  const patents = research.filter(
+    (r) => r.status === "Award" || r.venue.includes("专利") || r.tags.some((t) => t.includes("专利"))
+  ).length;
+  const papers = Math.max(0, research.length - patents);
+  const firstAuthorPapers = research.filter(
+    (r) => r.authors.includes("第一作者") || r.tags.some((t) => t.includes("第一作者"))
+  ).length;
+
   return {
     settings,
     stats: {
       posts: posts.length,
       research: research.length,
+      papers,
+      patents,
+      firstAuthorPapers,
       projects: projects.length,
       moments: moments.length,
       collections: collections.length,
@@ -145,7 +156,7 @@ export async function getSiteOverview(): Promise<SiteOverviewData> {
       visits,
     },
     featuredPosts: posts.slice(0, 3),
-    featuredResearch: research.slice(0, 3),
+    featuredResearch: research.slice(0, 4),
     featuredProjects: projects.slice(0, 3),
     recentMoments: moments.slice(0, 3),
     recentPhotos: collections.filter((c) => c.type === "photo").slice(0, 4),

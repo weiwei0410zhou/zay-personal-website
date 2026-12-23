@@ -5,51 +5,29 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-base: #f4f6fb;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-bg-strong: rgba(255, 255, 255, 0.88);
-  --glass-border: rgba(255, 255, 255, 0.88);
-  --glass-ring: rgba(15, 23, 42, 0.06);
-  --glass-shadow: 0 12px 36px -12px rgba(15, 23, 42, 0.09), 0 2px 10px -2px rgba(15, 23, 42, 0.04);
-  --accent: #0071e3;
-  --orb-1: rgba(59, 130, 246, 0.24);
-  --orb-2: rgba(251, 146, 60, 0.18);
-  --orb-3: rgba(139, 92, 246, 0.14);
-}
-
-html[data-accent="violet"] {
-  --accent: #7c3aed;
-  --orb-1: rgba(139, 92, 246, 0.26);
-  --orb-2: rgba(236, 72, 153, 0.18);
-  --orb-3: rgba(59, 130, 246, 0.14);
-}
-
-html[data-accent="emerald"] {
-  --accent: #059669;
-  --orb-1: rgba(16, 185, 129, 0.24);
-  --orb-2: rgba(56, 189, 248, 0.18);
-  --orb-3: rgba(99, 102, 241, 0.12);
-}
-
-html[data-accent="amber"] {
-  --accent: #d97706;
-  --orb-1: rgba(245, 158, 11, 0.22);
-  --orb-2: rgba(244, 63, 94, 0.16);
-  --orb-3: rgba(59, 130, 246, 0.12);
+  --bg-base: #f6f8fa;
+  --surface: #ffffff;
+  --surface-subtle: #f6f8fa;
+  --border-default: #d8dee4;
+  --border-muted: #e5e7eb;
+  --text-primary: #1f2328;
+  --text-secondary: #59636e;
+  --brand: #b45309;
+  --brand-hover: #9a3412;
+  --accent: #0969da;
 }
 
 .dark {
-  --bg-base: #080b13;
-  --text-primary: #f3f6fc;
-  --text-secondary: #9ca3af;
-  --glass-bg: rgba(20, 25, 38, 0.68);
-  --glass-bg-strong: rgba(22, 28, 42, 0.88);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-ring: rgba(255, 255, 255, 0.05);
-  --glass-shadow: 0 18px 44px -12px rgba(0, 0, 0, 0.58), 0 2px 12px -2px rgba(0, 0, 0, 0.38);
-  --accent: #3898ff;
+  --bg-base: #0d1117;
+  --surface: #161b22;
+  --surface-subtle: #1c2128;
+  --border-default: #30363d;
+  --border-muted: #21262d;
+  --text-primary: #e6edf3;
+  --text-secondary: #8b949e;
+  --brand: #d97706;
+  --brand-hover: #f59e0b;
+  --accent: #58a6ff;
 }
 
 * {
@@ -58,8 +36,8 @@ html[data-accent="amber"] {
 
 html {
   scroll-behavior: smooth;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
-    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
 }
 
 body {
@@ -68,22 +46,13 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.28s ease, color 0.28s ease;
-}
-
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(18px, -16px, 0) scale(1.04);
-  }
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -92,85 +61,54 @@ body {
 }
 
 .animate-fade-up {
-  animation: fadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* 苹果液态玻璃柔和流体光晕背景 */
-.ambient-bg {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.ambient-bg::before {
-  content: "";
-  position: absolute;
-  top: -140px;
-  left: -90px;
-  width: 560px;
-  height: 560px;
-  border-radius: 9999px;
-  background: radial-gradient(circle, var(--orb-1) 0%, var(--orb-3) 48%, transparent 72%);
-  filter: blur(52px);
-  animation: floatSlow 18s ease-in-out infinite;
-}
-
-.ambient-bg::after {
-  content: "";
-  position: absolute;
-  bottom: -160px;
-  right: -100px;
-  width: 600px;
-  height: 600px;
-  border-radius: 9999px;
-  background: radial-gradient(circle, var(--orb-2) 0%, var(--orb-3) 50%, transparent 75%);
-  filter: blur(60px);
-  animation: floatSlow 22s ease-in-out infinite reverse;
-}
-
-/* 升级液态玻璃卡片（含顶部折射微高光） */
+/* 干净克制的 GitHub 学术极简卡片（兼容全站所有页面与后台） */
 .glass-card {
   position: relative;
-  background: var(--glass-bg);
-  backdrop-filter: blur(24px) saturate(175%);
-  -webkit-backdrop-filter: blur(24px) saturate(175%);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 0 0 1px var(--glass-ring);
-  border-radius: 1.5rem;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
-}
-
-.dark .glass-card {
-  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px var(--glass-ring);
+  background: var(--surface);
+  border: 1px solid var(--border-default);
+  box-shadow: 0 1px 2px rgba(31, 35, 40, 0.04);
+  border-radius: 0.75rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .glass-card-hover:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 22px 48px -16px rgba(15, 23, 42, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 0 0 1px var(--glass-ring);
+  border-color: rgba(180, 83, 9, 0.45);
+  box-shadow: 0 6px 18px -6px rgba(31, 35, 40, 0.1);
+  transform: translateY(-1px);
 }
 
 .dark .glass-card-hover:hover {
-  box-shadow: 0 24px 52px -12px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  border-color: rgba(217, 119, 6, 0.55);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.45);
 }
 
 .glass-pill {
-  background: var(--glass-bg-strong);
-  backdrop-filter: blur(26px) saturate(185%);
-  -webkit-backdrop-filter: blur(26px) saturate(185%);
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  background: var(--surface);
+  border: 1px solid var(--border-default);
+  box-shadow: 0 1px 2px rgba(31, 35, 40, 0.04);
 }
 
-.dark .glass-pill {
-  box-shadow: 0 10px 32px -10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+/* 顶部 3px 精致色条卡片（对应参考图 4 列 KPI 与 2×2 Pinned 卡片） */
+.top-bar-blue {
+  border-top: 3px solid #2563eb;
+}
+.top-bar-purple {
+  border-top: 3px solid #7c3aed;
+}
+.top-bar-green {
+  border-top: 3px solid #16a34a;
+}
+.top-bar-amber {
+  border-top: 3px solid #b45309;
 }
 
 /* 精致 Markdown 正文样式 */
 .prose-glass {
-  line-height: 1.88;
-  font-size: 1.02rem;
+  line-height: 1.85;
+  font-size: 1rem;
   color: var(--text-primary);
 }
 
@@ -179,30 +117,30 @@ body {
 .prose-glass h3,
 .prose-glass h4 {
   font-weight: 700;
-  letter-spacing: -0.02em;
-  margin-top: 1.85em;
-  margin-bottom: 0.7em;
+  letter-spacing: -0.015em;
+  margin-top: 1.75em;
+  margin-bottom: 0.65em;
   line-height: 1.35;
-  scroll-margin-top: 96px;
+  scroll-margin-top: 84px;
 }
 
 .prose-glass h2 {
-  font-size: 1.45rem;
+  font-size: 1.4rem;
   padding-bottom: 0.35rem;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+  border-bottom: 1px solid var(--border-muted);
 }
 
 .prose-glass h3 {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
 }
 
 .prose-glass p {
-  margin-bottom: 1.12em;
+  margin-bottom: 1.08em;
 }
 
 .prose-glass ul,
 .prose-glass ol {
-  margin: 0.8em 0 1.2em 1.4em;
+  margin: 0.75em 0 1.15em 1.4em;
 }
 
 .prose-glass ul {
@@ -214,69 +152,65 @@ body {
 }
 
 .prose-glass li {
-  margin-bottom: 0.42em;
+  margin-bottom: 0.38em;
 }
 
 .prose-glass blockquote {
-  margin: 1.25em 0;
-  padding: 0.9rem 1.2rem;
-  border-left: 3.5px solid var(--accent);
-  background: rgba(0, 113, 227, 0.06);
-  border-radius: 0 0.9rem 0.9rem 0;
+  margin: 1.2em 0;
+  padding: 0.75rem 1rem;
+  border-left: 3.5px solid var(--brand);
+  background: var(--surface-subtle);
+  border-radius: 0 0.5rem 0.5rem 0;
   color: var(--text-secondary);
 }
 
-.dark .prose-glass blockquote {
-  background: rgba(56, 152, 255, 0.1);
-}
-
 .prose-glass pre {
-  margin: 1.3em 0;
-  padding: 1.05rem 1.25rem;
-  border-radius: 1.1rem;
+  margin: 1.25em 0;
+  padding: 1rem 1.2rem;
+  border-radius: 0.65rem;
   overflow-x: auto;
-  background: #0f172a !important;
-  font-size: 0.9rem;
-  line-height: 1.65;
+  background: #161b22 !important;
+  font-size: 0.88rem;
+  line-height: 1.6;
 }
 
 .prose-glass :not(pre) > code {
-  padding: 0.15rem 0.42rem;
-  border-radius: 0.45rem;
-  background: rgba(148, 163, 184, 0.18);
-  font-size: 0.9em;
+  padding: 0.14rem 0.38rem;
+  border-radius: 0.35rem;
+  background: rgba(175, 184, 193, 0.2);
+  font-size: 0.88em;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 .prose-glass table {
   width: 100%;
   border-collapse: collapse;
-  margin: 1.3em 0;
+  margin: 1.25em 0;
+  border-radius: 0.5rem;
   overflow: hidden;
-  border-radius: 0.95rem;
-  border: 1px solid rgba(148, 163, 184, 0.25);
+  border: 1px solid var(--border-default);
 }
 
 .prose-glass th,
 .prose-glass td {
-  padding: 0.65rem 0.9rem;
+  padding: 0.6rem 0.85rem;
   text-align: left;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  border-bottom: 1px solid var(--border-muted);
 }
 
 .prose-glass th {
-  background: rgba(148, 163, 184, 0.12);
+  background: var(--surface-subtle);
   font-weight: 600;
 }
 
 .prose-glass img {
-  border-radius: 1.1rem;
+  border-radius: 0.65rem;
   max-width: 100%;
-  margin: 1.25em auto;
+  margin: 1.2em auto;
 }
 
 .prose-glass a {
-  color: var(--accent);
+  color: var(--brand);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

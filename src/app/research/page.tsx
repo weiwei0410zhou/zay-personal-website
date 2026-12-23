@@ -6,26 +6,35 @@ export const dynamic = "force-dynamic";
 
 export default async function ResearchPage() {
   const [settings, items] = await Promise.all([getSiteSettings(), listResearch()]);
+  const patentCount = items.filter(
+    (r) => r.status === "Award" || r.venue.includes("专利") || r.tags.some((t) => t.includes("专利"))
+  ).length;
+  const paperCount = Math.max(0, items.length - patentCount);
 
   return (
     <div className="space-y-6">
-      <section className="glass-card p-6 sm:p-8">
-        <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
-          <FlaskConical className="h-5 w-5" />
-          <span className="text-xs font-semibold tracking-wider uppercase">Research & Works</span>
+      <section className="glass-card top-bar-amber p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-[#b45309] dark:text-[#f59e0b]">
+            <FlaskConical className="h-5 w-5" />
+            <span className="text-xs font-semibold tracking-wider uppercase">Research & Works</span>
+          </div>
+          <span className="rounded-full border border-[#d8dee4] bg-[#f6f8fa] px-3 py-0.5 text-xs font-semibold text-[#1f2328] dark:border-[#30363d] dark:bg-[#21262d] dark:text-[#e6edf3]">
+            共 {items.length} 项 · {paperCount} 篇论文 · {patentCount} 项专利
+          </span>
         </div>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#1f2328] dark:text-white">
           科研与学术作品
         </h1>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-          汇总论文发表、预印本、学术报告与代表性研究方向，支持一键复制 BibTeX。
+        <p className="mt-1.5 text-sm text-[#59636e] dark:text-[#8b949e]">
+          按数据库真实条数精确展示全部论文发表、预印本与发明专利，支持分类筛选与一键复制 BibTeX。
         </p>
         {settings.researchInterests.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2">
             {settings.researchInterests.map((area) => (
               <span
                 key={area}
-                className="rounded-full bg-blue-600/10 px-3 py-1 text-xs font-medium text-blue-700 dark:bg-blue-400/15 dark:text-blue-300"
+                className="rounded-full bg-[#e8f1fb] px-3 py-1 text-xs font-medium text-[#1d4ed8] dark:bg-blue-500/15 dark:text-blue-300"
               >
                 {area}
               </span>

@@ -117,11 +117,11 @@ export async function applyRealResumeProfile(client: Client): Promise<void> {
     ],
   });
 
-  // 替换占位示例为完整真实简历成果
+  // 使用 INSERT OR IGNORE 配合唯一索引，彻底杜绝并发重复写入
   await client.execute("DELETE FROM research_items");
   for (const r of REAL_RESEARCH_ITEMS) {
     await client.execute({
-      sql: `INSERT INTO research_items (title, authors, venue, year, status, abstract, highlight, tags_json, teaser_url, pdf_url, code_url, project_url, bibtex, pinned, created_at, updated_at)
+      sql: `INSERT OR IGNORE INTO research_items (title, authors, venue, year, status, abstract, highlight, tags_json, teaser_url, pdf_url, code_url, project_url, bibtex, pinned, created_at, updated_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       args: [
         r.title,
@@ -147,7 +147,7 @@ export async function applyRealResumeProfile(client: Client): Promise<void> {
   await client.execute("DELETE FROM projects");
   for (const p of REAL_PROJECTS) {
     await client.execute({
-      sql: `INSERT INTO projects (title, tagline, description, tech_stack_json, category, cover_url, demo_url, repo_url, status, pinned, created_at, updated_at)
+      sql: `INSERT OR IGNORE INTO projects (title, tagline, description, tech_stack_json, category, cover_url, demo_url, repo_url, status, pinned, created_at, updated_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       args: [
         p.title,
@@ -169,7 +169,7 @@ export async function applyRealResumeProfile(client: Client): Promise<void> {
   await client.execute("DELETE FROM posts");
   for (const post of REAL_POSTS) {
     await client.execute({
-      sql: `INSERT INTO posts (slug, title, summary, content, category, tags_json, cover_url, pinned, published, views, likes, created_at, updated_at)
+      sql: `INSERT OR IGNORE INTO posts (slug, title, summary, content, category, tags_json, cover_url, pinned, published, views, likes, created_at, updated_at)
             VALUES (?, ?, ?, ?, ?, ?, '', ?, 1, 28, 6, ?, ?)`,
       args: [
         post.slug,
@@ -364,6 +364,26 @@ async function initSchemaAndSeed(client: Client): Promise<void> {
       ],
     });
   }
+
+  // 幂等清理历史 Serverless 并发写入产生的重复记录，并建立唯一索引根治复发
+  await client.execute(
+    `DELETE FROM research_items WHERE id NOT IN (SELECT MIN(id) FROM research_items GROUP BY title)`
+  );
+  await client.execute(
+    `DELETE FROM projects WHERE id NOT IN (SELECT MIN(id) FROM projects GROUP BY title)`
+  );
+  await client.execute(
+    `DELETE FROM moments WHERE id NOT IN (SELECT MIN(id) FROM moments GROUP BY content)`
+  );
+  await client.execute(
+    `DELETE FROM collections WHERE id NOT IN (SELECT MIN(id) FROM collections GROUP BY type, title)`
+  );
+  await client.execute(
+    `CREATE UNIQUE INDEX IF NOT EXISTS uq_research_items_title ON research_items(title)`
+  );
+  await client.execute(
+    `CREATE UNIQUE INDEX IF NOT EXISTS uq_projects_title ON projects(title)`
+  );
 
   const existing = await client.execute("SELECT id, owner_name FROM site_settings WHERE id = 1");
   if (existing.rows.length > 0) {
