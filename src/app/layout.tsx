@@ -13,7 +13,9 @@ const SITE_URL =
   (process.env.NEXT_PUBLIC_SITE_URL || "https://zay-personal-website.netlify.app").replace(/\/$/, "");
 
 export async function generateMetadata(): Promise<Metadata> {
-  const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+  const googleVerification =
+    process.env.GOOGLE_SITE_VERIFICATION?.trim() ||
+    "rgt4yiCfS-DM-Q3HfTYhwLLb8wzLiRKLWeLFqQCjpyM";
   const bingVerification = process.env.BING_SITE_VERIFICATION?.trim();
 
   try {
