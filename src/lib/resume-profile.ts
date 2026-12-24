@@ -3,7 +3,7 @@ import type { CollectionType, SocialLink, TimelineEntry } from "./types";
 // 周伟伟真实中英文学术与个人档案数据（隐私保护：默认不公开手机号，可按需在后台修改）
 
 export const REAL_PROFILE_SETTINGS = {
-  siteTitle: "周伟伟 · 个人学术与数字花园",
+  siteTitle: "周伟伟 · 个人主页",
   ownerName: "周伟伟",
   ownerNameEn: "Weiwei Zhou",
   ownerRole: "大连理工大学 生物医学工程硕士 · 计算病理与生成式 AI 研究者",

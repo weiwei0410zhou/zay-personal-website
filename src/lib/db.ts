@@ -388,9 +388,10 @@ async function initSchemaAndSeed(client: Client): Promise<void> {
   );
 
   const existing = await client.execute(
-    "SELECT id, owner_name, avatar_url, social_links_json FROM site_settings WHERE id = 1"
+    "SELECT id, site_title, owner_name, avatar_url, social_links_json FROM site_settings WHERE id = 1"
   );
   if (existing.rows.length > 0) {
+    const siteTitle = String(existing.rows[0].site_title ?? "");
     const ownerName = String(existing.rows[0].owner_name ?? "");
     const avatarUrl = String(existing.rows[0].avatar_url ?? "");
     const socialJson = String(existing.rows[0].social_links_json ?? "");
@@ -405,6 +406,12 @@ async function initSchemaAndSeed(client: Client): Promise<void> {
     ) {
       await applyRealResumeProfile(client);
     } else {
+      if (siteTitle === "周伟伟 · 个人学术与数字花园") {
+        await client.execute({
+          sql: "UPDATE site_settings SET site_title = ?, updated_at = ? WHERE id = 1",
+          args: [REAL_PROFILE_SETTINGS.siteTitle, now],
+        });
+      }
       if (
         socialJson.includes('"https://scholar.google.com"') ||
         socialJson.includes('"https://orcid.org"')

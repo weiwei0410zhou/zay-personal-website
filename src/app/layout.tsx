@@ -69,7 +69,7 @@ export async function generateMetadata(): Promise<Metadata> {
         locale: "zh_CN",
         alternateLocale: ["en_US"],
         url: SITE_URL,
-        siteName: `${owner} (${ownerEn}) · 个人学术主页`,
+        siteName: `${owner} · 个人主页`,
         title: fullTitle,
         description,
         images: [
