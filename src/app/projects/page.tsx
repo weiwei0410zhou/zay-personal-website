@@ -1,7 +1,15 @@
+import type { Metadata } from "next";
 import { ExternalLink, FolderKanban, Github } from "lucide-react";
 import { listProjects } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "项目与科研课题",
+  description:
+    "周伟伟（大连理工大学）核心科研课题与工程项目：PCSC-StainNet、CTG-Fusion、TB-YOLO 等计算病理与生成式 AI 作品。",
+  alternates: { canonical: "/projects" },
+};
 
 export default async function ProjectsPage() {
   const items = await listProjects();

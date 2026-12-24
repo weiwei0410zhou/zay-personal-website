@@ -1,4 +1,14 @@
-# Project008_Personal-Website
+# 周伟伟 (Weiwei Zhou) · 大连理工大学个人学术主页
+
+- **在线个人主页**：https://zay-personal-website.netlify.app
+- **作者**：周伟伟（Weiwei Zhou）· 大连理工大学（DUT）医学部生物医学工程硕士
+- **Google Scholar**：https://scholar.google.com/citations?user=WcGbeMIAAAAJ
+- **ORCID**：https://orcid.org/0009-0003-9704-6514
+- **研究方向**：计算病理学（Computational Pathology）、医学图像分析、虚拟染色（Virtual Staining）、肿瘤出芽检测、生成式 AI
+
+---
+
+## Project008_Personal-Website 工程说明
 
 - **创建日期**：2026-12-06
 - **状态**：已完成（本地可立即运行，支持 5 分钟免费部署公网）

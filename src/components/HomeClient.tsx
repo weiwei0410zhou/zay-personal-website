@@ -119,8 +119,8 @@ export function HomeClient({ data }: { data: SiteOverviewData }) {
             {settings.avatarUrl ? (
               <img
                 src={settings.avatarUrl}
-                alt={displayName}
-                className="h-full w-full object-cover"
+                alt={`${settings.ownerName} (${settings.ownerNameEn}) - 大连理工大学个人主页`}
+                className="h-full w-full object-cover object-center"
               />
             ) : (
               <div className="flex h-full w-full flex-col items-center justify-center text-center text-sm text-[#6b7280] dark:text-[#8b949e]">

@@ -16,6 +16,7 @@ export const REAL_PROFILE_SETTINGS = {
   bioEn:
     "Hi, I am Weiwei Zhou, an M.S. graduate in Biomedical Engineering from Dalian University of Technology (DUT, 985/211, Outstanding Master's Thesis 2026), with a B.S. in Mathematics and Applied Mathematics from Jiangxi Normal University. My research focuses on Computational Pathology, Medical Image Analysis, and Generative AI (weakly paired H&E-to-IHC virtual staining, frequency-decoupled GAN-diffusion synergy, and colorectal cancer tumor budding detection). I have published 5 papers including first-author works in Information Fusion (IF=17.4), BSPC, and IEEE BIBM 2026, co-authored works in MICCAI 2026 and npj Digital Medicine (IF=18.0), and co-invented 1 published invention patent.",
   location: "大连 · 中国 (DUT)",
+  avatarUrl: "/avatar.jpg",
   email: "zhouww@mail.dlut.edu.cn",
   accentTheme: "ocean" as const,
   researchInterests: [

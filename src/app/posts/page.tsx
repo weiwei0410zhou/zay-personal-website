@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
 import { BookOpen } from "lucide-react";
 import { listPosts } from "@/lib/queries";
 import { PostsListClient } from "@/components/PostsListClient";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "文章与科研笔记",
+  description: "周伟伟（大连理工大学）关于计算病理、虚拟染色、最优传输与目标检测的科研与技术笔记。",
+  alternates: { canonical: "/posts" },
+};
 
 export default async function PostsPage() {
   const items = await listPosts({ includeDrafts: false });

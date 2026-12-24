@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
 import { FlaskConical } from "lucide-react";
 import { getSiteSettings, listResearch } from "@/lib/queries";
 import { ResearchListClient } from "@/components/ResearchListClient";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "科研与学术作品",
+  description:
+    "周伟伟（Weiwei Zhou，大连理工大学）发表论文与专利列表：Information Fusion (IF=17.4)、IEEE BIBM 2026、BSPC、MICCAI 2026、npj Digital Medicine (IF=18.0) 及国家发明专利。",
+  alternates: { canonical: "/research" },
+};
 
 export default async function ResearchPage() {
   const [settings, items] = await Promise.all([getSiteSettings(), listResearch()]);

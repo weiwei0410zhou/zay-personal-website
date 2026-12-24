@@ -91,6 +91,7 @@ export async function applyRealResumeProfile(client: Client): Promise<void> {
     sql: `UPDATE site_settings SET
       site_title = ?, owner_name = ?, owner_name_en = ?, owner_role = ?, owner_role_en = ?,
       tagline = ?, status_text = ?, status_emoji = ?, bio = ?, bio_en = ?, location = ?,
+      avatar_url = CASE WHEN avatar_url = '' THEN ? ELSE avatar_url END,
       email = ?, accent_theme = ?, research_interests_json = ?, skills_json = ?,
       social_links_json = ?, timeline_json = ?, footer_note = ?, updated_at = ?
     WHERE id = 1`,
@@ -106,6 +107,7 @@ export async function applyRealResumeProfile(client: Client): Promise<void> {
       s.bio,
       s.bioEn,
       s.location,
+      s.avatarUrl,
       s.email,
       s.accentTheme,
       JSON.stringify(s.researchInterests),
@@ -386,10 +388,11 @@ async function initSchemaAndSeed(client: Client): Promise<void> {
   );
 
   const existing = await client.execute(
-    "SELECT id, owner_name, social_links_json FROM site_settings WHERE id = 1"
+    "SELECT id, owner_name, avatar_url, social_links_json FROM site_settings WHERE id = 1"
   );
   if (existing.rows.length > 0) {
     const ownerName = String(existing.rows[0].owner_name ?? "");
+    const avatarUrl = String(existing.rows[0].avatar_url ?? "");
     const socialJson = String(existing.rows[0].social_links_json ?? "");
     const dummyResearch = await client.execute(
       "SELECT id FROM research_items WHERE authors LIKE '%Your Name%' LIMIT 1"
@@ -401,19 +404,26 @@ async function initSchemaAndSeed(client: Client): Promise<void> {
       dummyResearch.rows.length > 0
     ) {
       await applyRealResumeProfile(client);
-    } else if (
-      socialJson.includes('"https://scholar.google.com"') ||
-      socialJson.includes('"https://orcid.org"')
-    ) {
-      // 无损升级学术链接与三组真实邮箱（不改动任何其他资料、头像或密码）
-      await client.execute({
-        sql: "UPDATE site_settings SET email = ?, social_links_json = ?, updated_at = ? WHERE id = 1",
-        args: [
-          REAL_PROFILE_SETTINGS.email,
-          JSON.stringify(REAL_PROFILE_SETTINGS.socialLinks),
-          now,
-        ],
-      });
+    } else {
+      if (
+        socialJson.includes('"https://scholar.google.com"') ||
+        socialJson.includes('"https://orcid.org"')
+      ) {
+        await client.execute({
+          sql: "UPDATE site_settings SET email = ?, social_links_json = ?, updated_at = ? WHERE id = 1",
+          args: [
+            REAL_PROFILE_SETTINGS.email,
+            JSON.stringify(REAL_PROFILE_SETTINGS.socialLinks),
+            now,
+          ],
+        });
+      }
+      if (!avatarUrl.trim()) {
+        await client.execute({
+          sql: "UPDATE site_settings SET avatar_url = ?, updated_at = ? WHERE id = 1",
+          args: [REAL_PROFILE_SETTINGS.avatarUrl, now],
+        });
+      }
     }
     return;
   }
