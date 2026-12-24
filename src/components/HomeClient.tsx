@@ -118,7 +118,7 @@ export function HomeClient({ data }: { data: SiteOverviewData }) {
           <div className="aspect-square w-full overflow-hidden rounded-full border-[2.5px] border-[#b45309] bg-[#e5e7eb] shadow-sm dark:border-[#d97706] dark:bg-[#21262d]">
             {settings.avatarUrl ? (
               <img
-                src={settings.avatarUrl}
+                src={settings.avatarUrl === "/avatar.jpg" ? "/avatar.jpg?v=2" : settings.avatarUrl}
                 alt={`${settings.ownerName} (${settings.ownerNameEn}) - 大连理工大学个人主页`}
                 className="h-full w-full object-cover object-center"
               />
