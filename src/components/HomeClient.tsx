@@ -1,13 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
   Award,
   BookOpen,
   Briefcase,
+  Check,
+  Copy,
   FileDown,
   GraduationCap,
+  Mail,
   MapPin,
   MessageSquareHeart,
   Pin,
@@ -72,6 +76,7 @@ function renderTimelineIcon(type: TimelineEntry["type"]) {
 
 export function HomeClient({ data }: { data: SiteOverviewData }) {
   const { lang, t } = useLanguage();
+  const [copiedEmail, setCopiedEmail] = useState("");
   const {
     settings,
     stats,
@@ -79,6 +84,21 @@ export function HomeClient({ data }: { data: SiteOverviewData }) {
     featuredResearch,
     recentMoments,
   } = data;
+
+  const emailLinks = settings.socialLinks.filter(
+    (l) => l.icon === "mail" || l.url.startsWith("mailto:")
+  );
+  const profileLinks = settings.socialLinks.filter(
+    (l) => l.icon !== "mail" && !l.url.startsWith("mailto:")
+  );
+
+  const copyAddr = async (addr: string) => {
+    try {
+      await navigator.clipboard.writeText(addr);
+      setCopiedEmail(addr);
+      setTimeout(() => setCopiedEmail((cur) => (cur === addr ? "" : cur)), 1600);
+    } catch {}
+  };
 
   const displayName =
     lang === "en" && settings.ownerNameEn ? settings.ownerNameEn : settings.ownerName;
@@ -177,23 +197,78 @@ export function HomeClient({ data }: { data: SiteOverviewData }) {
             <span>{t("2026 年度校优秀硕士学位论文", "2026 DUT Outstanding Thesis")}</span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-2 text-[13px] font-medium">
-            {settings.socialLinks.map((link, idx) => (
-              <span key={`${link.label}-${idx}`} className="inline-flex items-center gap-2">
-                <a
-                  href={link.url}
-                  target={link.url.startsWith("mailto:") ? undefined : "_blank"}
-                  rel="noreferrer"
-                  className="text-[#b45309] transition hover:underline dark:text-[#f59e0b]"
-                >
-                  {link.label}
-                </a>
-                {idx < settings.socialLinks.length - 1 && (
-                  <span className="text-[#8b949e]">·</span>
-                )}
-              </span>
-            ))}
-          </div>
+          {/* 学术主页链接（GitHub / Google Scholar / ORCID） */}
+          {profileLinks.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 pt-2 text-[13px] font-medium">
+              {profileLinks.map((link, idx) => (
+                <span key={`${link.label}-${idx}`} className="inline-flex items-center gap-2">
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[#b45309] transition hover:underline dark:text-[#f59e0b]"
+                  >
+                    {link.label}
+                  </a>
+                  {idx < profileLinks.length - 1 && <span className="text-[#8b949e]">·</span>}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* ORCID 编号清晰展示（若已配置完整 ORCID URL） */}
+          {profileLinks.some((l) => l.url.includes("orcid.org/00")) && (
+            <div className="text-[11.5px] font-mono text-[#59636e] dark:text-[#8b949e]">
+              ORCID:{" "}
+              {profileLinks
+                .find((l) => l.url.includes("orcid.org/00"))
+                ?.url.replace(/^https?:\/\/orcid\.org\//i, "")}
+            </div>
+          )}
+
+          {/* 联系邮箱卡片组（支持直接发信与一键复制） */}
+          {emailLinks.length > 0 && (
+            <div className="space-y-1.5 border-t border-[#d8dee4] pt-3.5 dark:border-[#30363d]">
+              <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[#1f2328] dark:text-[#e6edf3]">
+                <Mail className="h-3.5 w-3.5 text-[#b45309]" />
+                <span>{t("联系邮箱", "Emails")}</span>
+              </div>
+              <div className="space-y-1.5">
+                {emailLinks.map((item, idx) => {
+                  const addr = item.url.replace(/^mailto:/i, "");
+                  const isCopied = copiedEmail === addr;
+                  return (
+                    <div
+                      key={`${addr}-${idx}`}
+                      className="flex items-center justify-between gap-2 rounded-md border border-[#d8dee4] bg-white px-2.5 py-1.5 text-[11.5px] dark:border-[#30363d] dark:bg-[#161b22]"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[10px] font-medium text-[#8b949e]">{item.label}</div>
+                        <a
+                          href={item.url}
+                          className="block truncate font-mono text-[11.5px] text-[#1f2328] hover:text-[#b45309] hover:underline dark:text-[#e6edf3]"
+                        >
+                          {addr}
+                        </a>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void copyAddr(addr)}
+                        title={t("复制邮箱", "Copy email")}
+                        className="shrink-0 rounded p-1 text-[#59636e] transition hover:bg-[#f6f8fa] hover:text-[#b45309] dark:text-[#8b949e] dark:hover:bg-[#21262d]"
+                      >
+                        {isCopied ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-600" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </aside>
 

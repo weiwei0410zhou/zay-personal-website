@@ -385,9 +385,12 @@ async function initSchemaAndSeed(client: Client): Promise<void> {
     `CREATE UNIQUE INDEX IF NOT EXISTS uq_projects_title ON projects(title)`
   );
 
-  const existing = await client.execute("SELECT id, owner_name FROM site_settings WHERE id = 1");
+  const existing = await client.execute(
+    "SELECT id, owner_name, social_links_json FROM site_settings WHERE id = 1"
+  );
   if (existing.rows.length > 0) {
     const ownerName = String(existing.rows[0].owner_name ?? "");
+    const socialJson = String(existing.rows[0].social_links_json ?? "");
     const dummyResearch = await client.execute(
       "SELECT id FROM research_items WHERE authors LIKE '%Your Name%' LIMIT 1"
     );
@@ -398,6 +401,19 @@ async function initSchemaAndSeed(client: Client): Promise<void> {
       dummyResearch.rows.length > 0
     ) {
       await applyRealResumeProfile(client);
+    } else if (
+      socialJson.includes('"https://scholar.google.com"') ||
+      socialJson.includes('"https://orcid.org"')
+    ) {
+      // 无损升级学术链接与三组真实邮箱（不改动任何其他资料、头像或密码）
+      await client.execute({
+        sql: "UPDATE site_settings SET email = ?, social_links_json = ?, updated_at = ? WHERE id = 1",
+        args: [
+          REAL_PROFILE_SETTINGS.email,
+          JSON.stringify(REAL_PROFILE_SETTINGS.socialLinks),
+          now,
+        ],
+      });
     }
     return;
   }

@@ -16,7 +16,7 @@ export const REAL_PROFILE_SETTINGS = {
   bioEn:
     "Hi, I am Weiwei Zhou, an M.S. graduate in Biomedical Engineering from Dalian University of Technology (DUT, 985/211, Outstanding Master's Thesis 2026), with a B.S. in Mathematics and Applied Mathematics from Jiangxi Normal University. My research focuses on Computational Pathology, Medical Image Analysis, and Generative AI (weakly paired H&E-to-IHC virtual staining, frequency-decoupled GAN-diffusion synergy, and colorectal cancer tumor budding detection). I have published 5 papers including first-author works in Information Fusion (IF=17.4), BSPC, and IEEE BIBM 2026, co-authored works in MICCAI 2026 and npj Digital Medicine (IF=18.0), and co-invented 1 published invention patent.",
   location: "大连 · 中国 (DUT)",
-  email: "1176003728@qq.com",
+  email: "zhouww@mail.dlut.edu.cn",
   accentTheme: "ocean" as const,
   researchInterests: [
     "计算病理学 (Computational Pathology)",
@@ -41,9 +41,16 @@ export const REAL_PROFILE_SETTINGS = {
   ],
   socialLinks: [
     { label: "GitHub", url: "https://github.com/weiwei0410zhou", icon: "github" },
-    { label: "Email", url: "mailto:1176003728@qq.com", icon: "mail" },
-    { label: "Google Scholar", url: "https://scholar.google.com", icon: "scholar" },
-    { label: "ORCID", url: "https://orcid.org", icon: "orcid" },
+    {
+      label: "Google Scholar",
+      url: "https://scholar.google.com/citations?user=WcGbeMIAAAAJ",
+      icon: "scholar",
+    },
+    { label: "ORCID", url: "https://orcid.org/0009-0003-9704-6514", icon: "orcid" },
+    { label: "大工邮箱", url: "mailto:zhouww@mail.dlut.edu.cn", icon: "mail" },
+    { label: "QQ 邮箱", url: "mailto:1176003728@qq.com", icon: "mail" },
+    { label: "Foxmail", url: "mailto:weiwei1zhou@foxmail.com", icon: "mail" },
+    { label: "Gmail", url: "mailto:weiwei0410.zhou@gmail.com", icon: "mail" },
   ] satisfies SocialLink[],
   timeline: [
     {
