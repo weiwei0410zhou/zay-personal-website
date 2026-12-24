@@ -1,15 +1,33 @@
 "use client";
 
 import { useEffect } from "react";
+import type { VisitAnalyticsSummary } from "@/lib/types";
 
-// 每个浏览器会话静默记录 1 次访问量，避免重复刷新虚增
+declare global {
+  interface Window {
+    __SITE_ANALYTICS__?: VisitAnalyticsSummary;
+    __SITE_VISIT_TS__?: number;
+  }
+}
+
+// 每次访问记录 IP 频次（3 秒内防抖避免开发模式 StrictMode 双重触发），并广播最新统计到前台展示
 export function VisitTracker() {
   useEffect(() => {
-    try {
-      if (window.sessionStorage.getItem("site_visit_logged")) return;
-      window.sessionStorage.setItem("site_visit_logged", "1");
-      void fetch("/api/analytics", { method: "POST" });
-    } catch {}
+    const now = Date.now();
+    if (window.__SITE_VISIT_TS__ && now - window.__SITE_VISIT_TS__ < 3000) {
+      return;
+    }
+    window.__SITE_VISIT_TS__ = now;
+
+    void (async () => {
+      try {
+        const res = await fetch("/api/analytics", { method: "POST" });
+        if (!res.ok) return;
+        const data = (await res.json()) as VisitAnalyticsSummary;
+        window.__SITE_ANALYTICS__ = data;
+        window.dispatchEvent(new CustomEvent("site-analytics-updated", { detail: data }));
+      } catch {}
+    })();
   }, []);
 
   return null;

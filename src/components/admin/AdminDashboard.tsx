@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  Activity,
   ArrowLeft,
   BookOpen,
   Compass,
@@ -18,17 +19,20 @@ import {
 import type {
   CollectionItem,
   GuestbookItem,
+  IpVisitRecord,
   MomentItem,
   PostItem,
   ProjectItem,
   ResearchItem,
   SiteSettings,
+  VisitAnalyticsSummary,
 } from "@/lib/types";
 import { AdminPostsTab } from "./AdminPostsTab";
 import { AdminResearchProjectsTab } from "./AdminResearchProjectsTab";
 import { AdminMomentsCollectionsTab } from "./AdminMomentsCollectionsTab";
 import { AdminSettingsBackupTab } from "./AdminSettingsBackupTab";
 import { AdminGuestbookTab } from "./AdminGuestbookTab";
+import { AdminAnalyticsTab } from "./AdminAnalyticsTab";
 
 type TabKey =
   | "moments"
@@ -37,6 +41,7 @@ type TabKey =
   | "projects"
   | "collections"
   | "guestbook"
+  | "analytics"
   | "settings";
 
 const ADMIN_TABS: Array<{ key: TabKey; label: string; icon: typeof Sparkles }> = [
@@ -46,6 +51,7 @@ const ADMIN_TABS: Array<{ key: TabKey; label: string; icon: typeof Sparkles }> =
   { key: "projects", label: "项目集", icon: FolderKanban },
   { key: "collections", label: "照片/收藏", icon: Compass },
   { key: "guestbook", label: "留言管理", icon: MessageSquareHeart },
+  { key: "analytics", label: "访问明细", icon: Activity },
   { key: "settings", label: "资料与备份", icon: Settings },
 ];
 
@@ -65,7 +71,15 @@ export function AdminDashboard() {
   const [moments, setMoments] = useState<MomentItem[]>([]);
   const [collections, setCollections] = useState<CollectionItem[]>([]);
   const [guestbook, setGuestbook] = useState<GuestbookItem[]>([]);
-  const [visits, setVisits] = useState(0);
+  const [analytics, setAnalytics] = useState<VisitAnalyticsSummary>({
+    dailyVisitors: 0,
+    monthlyVisitors: 0,
+    totalVisitors: 0,
+    totalViews: 0,
+    currentIpMasked: "",
+    currentIpHits: 0,
+  });
+  const [topIps, setTopIps] = useState<IpVisitRecord[]>([]);
 
   const notify = useCallback((msg: string) => {
     setToast(msg);
@@ -81,7 +95,7 @@ export function AdminDashboard() {
       fetch("/api/moments"),
       fetch("/api/collections"),
       fetch("/api/guestbook"),
-      fetch("/api/analytics"),
+      fetch("/api/analytics?details=1"),
     ]);
     if (sRes.ok) setSettings(((await sRes.json()) as { settings: SiteSettings }).settings);
     if (pRes.ok) setPosts(((await pRes.json()) as { items: PostItem[] }).items);
@@ -90,7 +104,18 @@ export function AdminDashboard() {
     if (mRes.ok) setMoments(((await mRes.json()) as { items: MomentItem[] }).items);
     if (cRes.ok) setCollections(((await cRes.json()) as { items: CollectionItem[] }).items);
     if (gRes.ok) setGuestbook(((await gRes.json()) as { items: GuestbookItem[] }).items);
-    if (aRes.ok) setVisits(((await aRes.json()) as { visits: number }).visits);
+    if (aRes.ok) {
+      const aData = (await aRes.json()) as VisitAnalyticsSummary & { topIps?: IpVisitRecord[] };
+      setAnalytics({
+        dailyVisitors: aData.dailyVisitors ?? 0,
+        monthlyVisitors: aData.monthlyVisitors ?? 0,
+        totalVisitors: aData.totalVisitors ?? 0,
+        totalViews: aData.totalViews ?? 0,
+        currentIpMasked: aData.currentIpMasked ?? "",
+        currentIpHits: aData.currentIpHits ?? 0,
+      });
+      setTopIps(aData.topIps || []);
+    }
   }, []);
 
   useEffect(() => {
@@ -218,34 +243,40 @@ export function AdminDashboard() {
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-          <div className="rounded-2xl bg-blue-500/8 px-3.5 py-2.5">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-6">
+          <div className="rounded-xl bg-blue-500/8 px-3.5 py-2.5">
             <div className="inline-flex items-center gap-1 text-[11px] text-slate-500">
-              <Eye className="h-3 w-3" /> 累计访问
+              <Eye className="h-3 w-3" /> 今日访客
             </div>
             <div className="mt-0.5 text-lg font-bold text-blue-600 dark:text-blue-400">
-              {visits}
+              {analytics.dailyVisitors}
             </div>
           </div>
-          <div className="rounded-2xl bg-violet-500/8 px-3.5 py-2.5">
-            <div className="text-[11px] text-slate-500">文章笔记</div>
+          <div className="rounded-xl bg-violet-500/8 px-3.5 py-2.5">
+            <div className="text-[11px] text-slate-500">本月访客</div>
             <div className="mt-0.5 text-lg font-bold text-violet-600 dark:text-violet-400">
-              {posts.length}
+              {analytics.monthlyVisitors}
             </div>
           </div>
-          <div className="rounded-2xl bg-emerald-500/8 px-3.5 py-2.5">
-            <div className="text-[11px] text-slate-500">科研成果</div>
+          <div className="rounded-xl bg-emerald-500/8 px-3.5 py-2.5">
+            <div className="text-[11px] text-slate-500">总访客人数</div>
             <div className="mt-0.5 text-lg font-bold text-emerald-600 dark:text-emerald-400">
-              {research.length}
+              {analytics.totalVisitors}
             </div>
           </div>
-          <div className="rounded-2xl bg-amber-500/10 px-3.5 py-2.5">
-            <div className="text-[11px] text-slate-500">实时动态</div>
+          <div className="rounded-xl bg-amber-500/10 px-3.5 py-2.5">
+            <div className="text-[11px] text-slate-500">总访问次数</div>
             <div className="mt-0.5 text-lg font-bold text-amber-600 dark:text-amber-400">
-              {moments.length}
+              {analytics.totalViews}
             </div>
           </div>
-          <div className="rounded-2xl bg-pink-500/8 px-3.5 py-2.5">
+          <div className="rounded-xl bg-slate-500/8 px-3.5 py-2.5">
+            <div className="text-[11px] text-slate-500">科研 / 文章</div>
+            <div className="mt-0.5 text-lg font-bold text-slate-700 dark:text-slate-200">
+              {research.length} / {posts.length}
+            </div>
+          </div>
+          <div className="rounded-xl bg-pink-500/8 px-3.5 py-2.5">
             <div className="text-[11px] text-slate-500">访客留言</div>
             <div className="mt-0.5 text-lg font-bold text-pink-600 dark:text-pink-400">
               {guestbook.length}
@@ -318,6 +349,9 @@ export function AdminDashboard() {
       )}
       {activeTab === "guestbook" && (
         <AdminGuestbookTab guestbook={guestbook} onRefresh={loadAll} onNotify={notify} />
+      )}
+      {activeTab === "analytics" && (
+        <AdminAnalyticsTab summary={analytics} topIps={topIps} onRefresh={loadAll} />
       )}
       {activeTab === "settings" && settings && (
         <AdminSettingsBackupTab

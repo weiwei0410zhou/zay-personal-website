@@ -135,6 +135,24 @@ export interface GuestbookItem {
   createdAt: string;
 }
 
+export interface IpVisitRecord {
+  ip: string;
+  totalHits: number;
+  todayHits: number;
+  monthHits: number;
+  firstSeen: string;
+  lastSeen: string;
+}
+
+export interface VisitAnalyticsSummary {
+  dailyVisitors: number;
+  monthlyVisitors: number;
+  totalVisitors: number;
+  totalViews: number;
+  currentIpMasked: string;
+  currentIpHits: number;
+}
+
 export interface SiteOverviewData {
   settings: SiteSettings;
   stats: {
@@ -148,6 +166,9 @@ export interface SiteOverviewData {
     collections: number;
     guestbook: number;
     visits: number;
+    dailyVisitors: number;
+    monthlyVisitors: number;
+    totalVisitors: number;
   };
   featuredPosts: PostItem[];
   featuredResearch: ResearchItem[];

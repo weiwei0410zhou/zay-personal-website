@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  Activity,
   ArrowUpRight,
   Award,
   BookOpen,
@@ -17,7 +18,12 @@ import {
   Pin,
   Sparkles,
 } from "lucide-react";
-import type { ResearchItem, SiteOverviewData, TimelineEntry } from "@/lib/types";
+import type {
+  ResearchItem,
+  SiteOverviewData,
+  TimelineEntry,
+  VisitAnalyticsSummary,
+} from "@/lib/types";
 import { useLanguage } from "./LanguageProvider";
 
 const PINNED_STYLES = [
@@ -84,6 +90,27 @@ export function HomeClient({ data }: { data: SiteOverviewData }) {
     featuredResearch,
     recentMoments,
   } = data;
+
+  const [visitStats, setVisitStats] = useState<VisitAnalyticsSummary>({
+    dailyVisitors: stats.dailyVisitors || 0,
+    monthlyVisitors: stats.monthlyVisitors || 0,
+    totalVisitors: stats.totalVisitors || 0,
+    totalViews: stats.visits || 1,
+    currentIpMasked: "",
+    currentIpHits: 0,
+  });
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.__SITE_ANALYTICS__) {
+      setVisitStats(window.__SITE_ANALYTICS__);
+    }
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent<VisitAnalyticsSummary>).detail;
+      if (detail) setVisitStats(detail);
+    };
+    window.addEventListener("site-analytics-updated", handler);
+    return () => window.removeEventListener("site-analytics-updated", handler);
+  }, []);
 
   const emailLinks = settings.socialLinks.filter(
     (l) => l.icon === "mail" || l.url.startsWith("mailto:")
@@ -519,7 +546,7 @@ export function HomeClient({ data }: { data: SiteOverviewData }) {
 
             <div className="mt-4 flex items-center justify-between border-t border-[#e5e7eb] pt-3 text-xs text-[#59636e] dark:border-[#21262d] dark:text-[#8b949e]">
               <span>
-                {t(`累计访问 ${stats.visits} 次`, `${stats.visits} visits`)}
+                {t(`总访问 ${visitStats.totalViews} 次`, `${visitStats.totalViews} total views`)}
               </span>
               <Link
                 href="/guestbook"
@@ -528,6 +555,58 @@ export function HomeClient({ data }: { data: SiteOverviewData }) {
                 <MessageSquareHeart className="h-3.5 w-3.5" />
                 {t(`访客留言 (${stats.guestbook})`, `Guestbook (${stats.guestbook})`)}
               </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* 7. 实时访问统计条（单日 / 单月 / 总访问人数 + 当前 IP 访问次数） */}
+        <section className="glass-card p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1f2328] dark:text-white">
+              <Activity className="h-4 w-4 text-[#b45309]" />
+              {t("实时访客统计", "Live Visitor Analytics")}
+            </h2>
+            <span className="text-[11.5px] text-[#59636e] dark:text-[#8b949e]">
+              {visitStats.currentIpMasked
+                ? t(
+                    `当前 IP (${visitStats.currentIpMasked}) 已访问 ${visitStats.currentIpHits} 次`,
+                    `Your IP (${visitStats.currentIpMasked}): ${visitStats.currentIpHits} visits`
+                  )
+                : t("按北京时间去重统计独立访客", "Unique visitors by IP (UTC+8)")}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-lg border border-[#e5e7eb] bg-[#f6f8fa] px-3.5 py-2.5 dark:border-[#21262d] dark:bg-[#0d1117]">
+              <div className="text-lg font-bold text-[#2563eb] dark:text-blue-400">
+                {visitStats.dailyVisitors}
+              </div>
+              <div className="text-[11px] text-[#59636e] dark:text-[#8b949e]">
+                {t("今日访问人数", "Today Visitors")}
+              </div>
+            </div>
+            <div className="rounded-lg border border-[#e5e7eb] bg-[#f6f8fa] px-3.5 py-2.5 dark:border-[#21262d] dark:bg-[#0d1117]">
+              <div className="text-lg font-bold text-[#7c3aed] dark:text-violet-400">
+                {visitStats.monthlyVisitors}
+              </div>
+              <div className="text-[11px] text-[#59636e] dark:text-[#8b949e]">
+                {t("本月访问人数", "Monthly Visitors")}
+              </div>
+            </div>
+            <div className="rounded-lg border border-[#e5e7eb] bg-[#f6f8fa] px-3.5 py-2.5 dark:border-[#21262d] dark:bg-[#0d1117]">
+              <div className="text-lg font-bold text-[#16a34a] dark:text-emerald-400">
+                {visitStats.totalVisitors}
+              </div>
+              <div className="text-[11px] text-[#59636e] dark:text-[#8b949e]">
+                {t("总访问人数", "Total Visitors")}
+              </div>
+            </div>
+            <div className="rounded-lg border border-[#e5e7eb] bg-[#f6f8fa] px-3.5 py-2.5 dark:border-[#21262d] dark:bg-[#0d1117]">
+              <div className="text-lg font-bold text-[#b45309] dark:text-amber-400">
+                {visitStats.currentIpHits}
+              </div>
+              <div className="text-[11px] text-[#59636e] dark:text-[#8b949e]">
+                {t("本 IP 访问次数", "This IP Visits")}
+              </div>
             </div>
           </div>
         </section>

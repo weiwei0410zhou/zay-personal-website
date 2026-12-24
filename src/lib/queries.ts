@@ -8,6 +8,7 @@ import {
   mapResearch,
   mapSiteSettings,
 } from "./db";
+import { getVisitAnalyticsSummary } from "./analytics";
 import type {
   CollectionItem,
   CollectionType,
@@ -121,7 +122,7 @@ export async function getTotalVisits(): Promise<number> {
 }
 
 export async function getSiteOverview(): Promise<SiteOverviewData> {
-  const [settings, posts, research, projects, moments, collections, guestbook, visits] =
+  const [settings, posts, research, projects, moments, collections, guestbook, analytics] =
     await Promise.all([
       getSiteSettings(),
       listPosts({ includeDrafts: false }),
@@ -130,7 +131,7 @@ export async function getSiteOverview(): Promise<SiteOverviewData> {
       listMoments(),
       listCollections(),
       listGuestbook(),
-      getTotalVisits(),
+      getVisitAnalyticsSummary(),
     ]);
 
   const patents = research.filter(
@@ -153,7 +154,10 @@ export async function getSiteOverview(): Promise<SiteOverviewData> {
       moments: moments.length,
       collections: collections.length,
       guestbook: guestbook.length,
-      visits,
+      visits: analytics.totalViews,
+      dailyVisitors: analytics.dailyVisitors,
+      monthlyVisitors: analytics.monthlyVisitors,
+      totalVisitors: analytics.totalVisitors,
     },
     featuredPosts: posts.slice(0, 3),
     featuredResearch: research.slice(0, 4),

@@ -326,11 +326,23 @@ async function initSchemaAndSeed(client: Client): Promise<void> {
       metric_value INTEGER NOT NULL DEFAULT 0,
       updated_at TEXT NOT NULL
     )`,
+    `CREATE TABLE IF NOT EXISTS visit_ip_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      ip TEXT NOT NULL,
+      visit_date TEXT NOT NULL,
+      visit_month TEXT NOT NULL,
+      hit_count INTEGER NOT NULL DEFAULT 1,
+      first_seen_at TEXT NOT NULL,
+      last_seen_at TEXT NOT NULL,
+      UNIQUE(ip, visit_date)
+    )`,
     `CREATE INDEX IF NOT EXISTS idx_posts_slug ON posts(slug)`,
     `CREATE INDEX IF NOT EXISTS idx_posts_created ON posts(created_at DESC)`,
     `CREATE INDEX IF NOT EXISTS idx_moments_created ON moments(created_at DESC)`,
     `CREATE INDEX IF NOT EXISTS idx_collections_type ON collections(type, created_at DESC)`,
     `CREATE INDEX IF NOT EXISTS idx_guestbook_created ON guestbook(created_at DESC)`,
+    `CREATE INDEX IF NOT EXISTS idx_visit_ip_date ON visit_ip_logs(visit_date, ip)`,
+    `CREATE INDEX IF NOT EXISTS idx_visit_ip_month ON visit_ip_logs(visit_month, ip)`,
   ];
 
   for (const sql of statements) {
