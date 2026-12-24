@@ -15,4 +15,5 @@ data/uploads/*
 !data/uploads/.gitkeep
 temp/
 output/
+github-pages/
 *.log

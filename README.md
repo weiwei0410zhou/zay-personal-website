@@ -1,6 +1,7 @@
 # 周伟伟 (Weiwei Zhou) · 大连理工大学个人学术主页
 
-- **在线个人主页**：https://zay-personal-website.netlify.app
+- **官方主网址（GitHub Pages）**：https://weiwei0410zhou.github.io/
+- **实时云端后台（Netlify + Turso）**：https://zay-personal-website.netlify.app/admin
 - **作者**：周伟伟（Weiwei Zhou）· 大连理工大学（DUT）医学部生物医学工程硕士
 - **Google Scholar**：https://scholar.google.com/citations?user=WcGbeMIAAAAJ
 - **ORCID**：https://orcid.org/0009-0003-9704-6514
